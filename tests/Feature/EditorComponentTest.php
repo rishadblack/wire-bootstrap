@@ -39,6 +39,17 @@ it('shows the validation error below the editor', function () {
         ->toContain('wb-editor is-invalid');
 });
 
+it('loads the saved html from the bound livewire property, not the not yet bound input', function () {
+    $js = file_get_contents(__DIR__.'/../../resources/js/wire-bootstrap.js');
+
+    expect($js)->toContain("Alpine.data('wbEditor'")
+        ->toContain('this.$wire.$get(model)')
+        ->toContain("name.startsWith('wire:model.')")
+        ->toContain("dangerouslyPasteHTML(html, 'silent')")
+        ->toContain('this.$nextTick(() => show(this.$refs.input.value')
+        ->not->toContain('const initial = this.$refs.input.value;');
+});
+
 it('provides basic and full toolbar presets and passes arrays through', function () {
     $basic = EditorOptions::toolbar('basic');
     $full = EditorOptions::toolbar('full');

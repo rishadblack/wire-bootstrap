@@ -5,6 +5,15 @@ All notable changes to `rishadblack/wire-bootstrap` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.3.1 - 2026-12-04
+
+### Fixed
+
+- `input.editor`: a saved value now shows when the editor opens. Alpine started the editor before Livewire's
+  `wire:model` had filled the hidden input, so the editor always opened empty. It now reads the bound Livewire
+  property (any `wire:model` modifier), and without Livewire reads the input after the binding has run. The
+  plain-textarea fallback (no Quill) is filled the same way.
+
 ## 1.3.0 - 2026-11-18
 
 ### Added

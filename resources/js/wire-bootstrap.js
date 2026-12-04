@@ -143,6 +143,11 @@ document.addEventListener('alpine:init', () => {
             if (typeof window.Quill !== 'function') {
                 console.warn('[wire-bootstrap] Quill is not loaded; the editor field falls back to a plain textarea.');
                 this.$refs.fallback?.classList.remove('d-none');
+                this.whenLoaded((html) => {
+                    if (this.$refs.fallback) {
+                        this.$refs.fallback.value = html;
+                    }
+                });
 
                 return;
             }
@@ -156,11 +161,11 @@ document.addEventListener('alpine:init', () => {
                 modules: { toolbar: config.toolbar },
             });
 
-            const initial = this.$refs.input.value;
-
-            if (initial) {
-                this.quill.clipboard.dangerouslyPasteHTML(initial);
-            }
+            this.whenLoaded((html) => {
+                if (this.quill && html) {
+                    this.quill.clipboard.dangerouslyPasteHTML(html, 'silent');
+                }
+            });
 
             this.quill.on('text-change', (delta, oldDelta, source) => {
                 if (source !== 'user') {
@@ -170,6 +175,35 @@ document.addEventListener('alpine:init', () => {
                 this.$refs.input.value = this.quill.getLength() <= 1 ? '' : this.quill.root.innerHTML;
                 this.$refs.input.dispatchEvent(new Event('input', { bubbles: true }));
             });
+        },
+
+        /**
+         * Hand the saved HTML to `show`. Alpine runs init() before Livewire's
+         * wire:model has filled the hidden input, so the input is still empty
+         * here: read the bound Livewire property instead, and without Livewire
+         * read the input once the binding has run.
+         */
+        whenLoaded(show) {
+            const model = this.modelName();
+            const bound = model && typeof this.$wire !== 'undefined' ? this.$wire.$get(model) : undefined;
+
+            if (typeof bound === 'string') {
+                this.$refs.input.value = bound;
+                show(bound);
+
+                return;
+            }
+
+            this.$nextTick(() => show(this.$refs.input.value ?? ''));
+        },
+
+        /** The property named by the hidden input's wire:model (with any modifiers). */
+        modelName() {
+            const attribute = this.$refs.input
+                .getAttributeNames()
+                .find((name) => name === 'wire:model' || name.startsWith('wire:model.'));
+
+            return attribute ? this.$refs.input.getAttribute(attribute) : null;
         },
 
         destroy() {
