@@ -5,6 +5,15 @@ All notable changes to `rishadblack/wire-bootstrap` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.3.2 - 2026-12-06
+
+### Fixed
+
+- `input.editor`: typing in an editor that opened with a saved value reaches `wire:model` again (1.3.1 broke it).
+  The Quill instance was kept on the Alpine component, whose reactive proxy breaks Quill: pasting the saved value
+  threw "Cannot read properties of null (reading 'offset')" and every later edit was lost. The instance now lives
+  outside the reactive state.
+
 ## 1.3.1 - 2026-12-04
 
 ### Fixed
