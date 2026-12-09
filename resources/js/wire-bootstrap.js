@@ -8,6 +8,36 @@
 
 const THEME_KEY = 'wb-theme';
 
+/**
+ * Table buttons an editor toolbar may name (EditorOptions `document` preset): the Quill table module's commands, with
+ * the label each button shows (Quill draws no icon for them).
+ */
+const EDITOR_TABLE_BUTTONS = {
+    table: { label: '⊞', title: 'Insert table', run: (table) => table.insertTable(3, 3) },
+    'table-row-add': { label: '+row', title: 'Add row below', run: (table) => table.insertRowBelow() },
+    'table-column-add': { label: '+col', title: 'Add column right', run: (table) => table.insertColumnRight() },
+    'table-row-delete': { label: '−row', title: 'Delete row', run: (table) => table.deleteRow() },
+    'table-column-delete': { label: '−col', title: 'Delete column', run: (table) => table.deleteColumn() },
+    'table-delete': { label: '✕⊞', title: 'Delete table', run: (table) => table.deleteTable() },
+};
+
+const toolbarNames = (toolbar) => (Array.isArray(toolbar) ? toolbar.flat(Infinity) : []).filter((item) => typeof item === 'string');
+
+let editorFormatsRegistered = false;
+
+/**
+ * Alignment is written as an inline `text-align` style instead of Quill's `ql-align-*` class, so it survives HTML
+ * sanitizers that drop classes and shows wherever the HTML is printed (a web page, an email) without Quill's CSS.
+ */
+const registerEditorFormats = (Quill) => {
+    if (editorFormatsRegistered) {
+        return;
+    }
+
+    Quill.register(Quill.import('attributors/style/align'), true);
+    editorFormatsRegistered = true;
+};
+
 const readStoredTheme = () => {
     try {
         return window.localStorage.getItem(THEME_KEY);
@@ -159,12 +189,33 @@ document.addEventListener('alpine:init', () => {
                 }
 
                 this.$refs.editor.classList.remove('d-none');
+                registerEditorFormats(window.Quill);
+
+                const tableButtons = toolbarNames(config.toolbar).filter((name) => name in EDITOR_TABLE_BUTTONS);
+                const handlers = Object.fromEntries(tableButtons.map((name) => [
+                    name,
+                    () => EDITOR_TABLE_BUTTONS[name].run(quill.getModule('table')),
+                ]));
 
                 quill = new window.Quill(this.$refs.editor, {
                     theme: 'snow',
                     placeholder: config.placeholder ?? '',
                     readOnly: Boolean(config.readOnly),
-                    modules: { toolbar: config.toolbar },
+                    modules: {
+                        toolbar: { container: config.toolbar, handlers },
+                        ...(tableButtons.length > 0 ? { table: true } : {}),
+                    },
+                });
+
+                const toolbarElement = quill.getModule('toolbar')?.container;
+
+                tableButtons.forEach((name) => {
+                    toolbarElement?.querySelectorAll(`button.ql-${name}`).forEach((button) => {
+                        button.textContent = EDITOR_TABLE_BUTTONS[name].label;
+                        button.title = EDITOR_TABLE_BUTTONS[name].title;
+                        button.setAttribute('aria-label', EDITOR_TABLE_BUTTONS[name].title);
+                        button.style.width = 'auto';
+                    });
                 });
 
                 this.whenLoaded((html) => {

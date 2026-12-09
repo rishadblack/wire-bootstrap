@@ -60,3 +60,13 @@ it('provides basic and full toolbar presets and passes arrays through', function
         ->and(EditorOptions::toolbar($custom))->toBe($custom)
         ->and(EditorOptions::toolbar(null))->toBe($basic);
 });
+
+it('provides a document preset with headings, colours, alignment and table buttons, and an inline preset without blocks', function () {
+    $document = json_encode(EditorOptions::toolbar('document'));
+    $inline = json_encode(EditorOptions::toolbar('inline'));
+
+    expect($document)->toContain('"header":[false,2,3,4]')->toContain('"color"')->toContain('"align"')
+        ->toContain('"blockquote"')->toContain('"table"')->toContain('"table-row-add"')->toContain('"table-delete"')
+        ->and($inline)->toContain('"bold"')->toContain('"color"')->toContain('"link"')
+        ->not->toContain('header')->not->toContain('list')->not->toContain('table');
+});
