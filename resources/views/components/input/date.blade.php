@@ -45,7 +45,10 @@
     'range' => $range,
 ]))
 
-<x-wire-bootstrap::field :field="$field" :wrapper-class="$wrapperClass">
+<x-wire-bootstrap::field :field="$field" :wrapper-class="$wrapperClass" :feedback-block="true">
+    {{-- The picker lives behind wire:ignore, so the invalid state is kept on this wrapper (which Livewire does update)
+         and copied onto the input by wbDatepicker; the error under the field is shown with d-block for the same reason. --}}
+    <div @class(['wb-date', 'is-invalid' => $field->invalid])>
     <div wire:ignore wire:key="wb-date-{{ $field->id }}" x-data="wbDatepicker(@js($picker + ['model' => $field->model]))">
         <input
             type="text"
@@ -61,5 +64,6 @@
                 'is-invalid' => $field->invalid,
             ]) }}
         />
+    </div>
     </div>
 </x-wire-bootstrap::field>

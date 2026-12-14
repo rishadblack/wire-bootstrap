@@ -4,6 +4,7 @@
     'wrapperClass' => null,
     'prepend' => null,
     'append' => null,
+    'feedbackBlock' => false,
 ])
 
 @php($hasGroup = filled($prepend) || filled($append))
@@ -23,7 +24,7 @@
                 @if (str_contains((string) $append, '<')){{ $append }}@else<span class="input-group-text">{{ (string) $append }}</span>@endif
             @endif
             @if ($field->invalid)
-                <div class="invalid-feedback">{{ $field->error }}</div>
+                <div @class(['invalid-feedback', 'd-block' => $feedbackBlock])>{{ $field->error }}</div>
             @endif
         </div>
     @elseif ($field->floating)
@@ -31,13 +32,13 @@
             {{ $slot }}
             <label for="{{ $field->id }}">{{ $field->label }}@if ($field->requiredMarker) <span class="text-danger">{{ $field->requiredMarker }}</span>@elseif ($field->optionalMarker) <span class="text-muted">{{ $field->optionalMarker }}</span>@endif</label>
             @if ($field->invalid)
-                <div class="invalid-feedback">{{ $field->error }}</div>
+                <div @class(['invalid-feedback', 'd-block' => $feedbackBlock])>{{ $field->error }}</div>
             @endif
         </div>
     @else
         {{ $slot }}
         @if ($field->invalid)
-            <div class="invalid-feedback">{{ $field->error }}</div>
+            <div @class(['invalid-feedback', 'd-block' => $feedbackBlock])>{{ $field->error }}</div>
         @endif
     @endif
 

@@ -5,6 +5,16 @@ All notable changes to `rishadblack/wire-bootstrap` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.4.1 - 2026-12-14
+
+### Fixed
+
+- `input.date`: a validation error now shows under the field. The input sits behind `wire:ignore`, so the
+  message was not a sibling of it and Bootstrap kept it hidden, and the input never got `is-invalid`. The error
+  is now shown with `d-block`, and a `.wb-date` wrapper outside `wire:ignore` carries `is-invalid`, which the
+  date picker copies onto the input whenever Livewire changes it.
+- `field`: new `feedback-block` option that always shows its error (for controls behind `wire:ignore`).
+
 ## 1.4.0 - 2026-12-09
 
 ### Added

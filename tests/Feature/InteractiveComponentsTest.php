@@ -17,6 +17,30 @@ it('keys the date field wrapper by the derived id', function () {
     expect($html)->toMatch('/wire:key="wb-date-user-birthday-[0-9a-f]{6}"/');
 });
 
+it('shows a date field error outside wire:ignore and marks the wrapper invalid', function () {
+    $errors = new \Illuminate\Support\ViewErrorBag;
+    $errors->put('default', new \Illuminate\Support\MessageBag(['due_date' => ['Pick another day.']]));
+    view()->share('errors', $errors);
+
+    $html = $this->render('<x-wire-bootstrap::input.date label="Due date" wire:model="due_date" />');
+
+    // The message must be visible on its own (d-block): it is not a sibling of the input, which sits behind wire:ignore.
+    expect($html)->toContain('class="wb-date is-invalid"')
+        ->toContain('class="invalid-feedback d-block">Pick another day.</div>');
+});
+
+it('leaves a valid date field and other fields without the forced feedback', function () {
+    $errors = new \Illuminate\Support\ViewErrorBag;
+    $errors->put('default', new \Illuminate\Support\MessageBag(['name' => ['Required.']]));
+    view()->share('errors', $errors);
+
+    $date = $this->render('<x-wire-bootstrap::input.date wire:model="due_date" />');
+    $text = $this->render('<x-wire-bootstrap::input.text wire:model="name" />');
+
+    expect($date)->toContain('class="wb-date"')->not->toContain('invalid-feedback')
+        ->and($text)->toContain('class="invalid-feedback">Required.</div>');
+});
+
 it('renders tabs from items with the first tab active by default', function () {
     $html = $this->render(<<<'BLADE'
         <x-wire-bootstrap::tabs :items="['info' => 'Info', 'meta' => 'Meta']">

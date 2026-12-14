@@ -89,7 +89,36 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.data('wbDatepicker', (config) => ({
         picker: null,
 
+        /**
+         * The input sits behind wire:ignore, so Livewire never updates its is-invalid class. The wrapper
+         * (.wb-date) outside wire:ignore carries the invalid state; copy it onto the input (and flatpickr's
+         * alternative input, if any) now and whenever Livewire changes the wrapper's class.
+         */
+        syncInvalid() {
+            const wrapper = this.$el.closest('.wb-date');
+
+            if (! wrapper) {
+                return;
+            }
+
+            const apply = () => {
+                const invalid = wrapper.classList.contains('is-invalid');
+
+                this.$refs.input.classList.toggle('is-invalid', invalid);
+                this.picker?.altInput?.classList.toggle('is-invalid', invalid);
+            };
+
+            apply();
+            new MutationObserver(apply).observe(wrapper, { attributes: true, attributeFilter: ['class'] });
+        },
+
         init() {
+            if (typeof window.flatpickr !== 'function') {
+                this.syncInvalid();
+                console.warn('[wire-bootstrap] flatpickr is not loaded; the date field falls back to a plain input.');
+
+                return;
+            }
             if (typeof window.flatpickr !== 'function') {
                 console.warn('[wire-bootstrap] flatpickr is not loaded; the date field falls back to a plain input.');
 
@@ -122,6 +151,8 @@ document.addEventListener('alpine:init', () => {
             };
 
             this.picker = window.flatpickr(this.$refs.input, options);
+
+            this.syncInvalid();
 
             if (typeof this.$wire !== 'undefined') {
                 this.$wire.on('wire-bootstrap:date-options', (event) => {
