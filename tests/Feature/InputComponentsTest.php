@@ -173,6 +173,18 @@ it('renders a file input with multiple, accept and upload progress', function ()
         ->toContain('progress-bar');
 });
 
+it('shows the error text of a file field under its upload box', function () {
+    $errors = new ViewErrorBag;
+    $errors->put('default', new MessageBag(['scan' => ['Choose the file first.']]));
+    view()->share('errors', $errors);
+
+    // The input sits inside the upload-progress wrapper, so the message is not its sibling and must show on its own.
+    $html = $this->render('<x-wire-bootstrap::input.file label="Scan" wire:model="scan" />');
+
+    expect($html)->toContain('is-invalid')
+        ->toContain('class="invalid-feedback d-block">Choose the file first.</div>');
+});
+
 it('renders a badge with variant and pill', function () {
     expect($this->render('<x-wire-bootstrap::badge variant="danger" pill>Hot</x-wire-bootstrap::badge>'))
         ->toContain('text-bg-danger')

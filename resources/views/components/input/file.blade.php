@@ -25,7 +25,7 @@
     'floating' => false,
 ], $__env))
 
-<x-wire-bootstrap::field :field="$field" :wrapper-class="$wrapperClass">
+<x-wire-bootstrap::field :field="$field" :wrapper-class="$wrapperClass" :feedback-block="true">
     <div x-data="{ uploading: false, progress: 0 }"
         x-on:livewire-upload-start="uploading = true"
         x-on:livewire-upload-finish="uploading = false; progress = 0"

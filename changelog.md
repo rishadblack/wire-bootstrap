@@ -5,6 +5,13 @@ All notable changes to `rishadblack/wire-bootstrap` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.4.2 - 2026-12-18
+
+### Fixed
+
+- `input.file`: a validation error now shows under the field, not only as a red border (the field uses
+  `feedback-block`, like `input.date`).
+
 ## 1.4.1 - 2026-12-14
 
 ### Fixed
