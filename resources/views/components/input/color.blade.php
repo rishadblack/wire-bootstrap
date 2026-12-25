@@ -27,7 +27,9 @@
         @if ($field->id) id="{{ $field->id }}" @endif
         @if ($field->name) name="{{ $field->name }}" @endif
         @if ($field->required) aria-required="true" @endif
-        {{ $attributes->class([
+        @if ($field->invalid) aria-invalid="true" @endif
+        @if ($field->describedBy) aria-describedby="{{ $field->describedBy }}" @endif
+        {{ $attributes->except('aria-describedby')->class([
             'form-control',
             'form-control-color',
             'form-control-sm' => $field->size === 'sm',

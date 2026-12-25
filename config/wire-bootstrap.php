@@ -109,8 +109,8 @@ return [
     | Blaze
     |--------------------------------------------------------------------------
     |
-    | When livewire/blaze is installed and this is true, the package opts its
-    | own component views into Blaze's function compiler automatically.
+    | Compile the package's component views, and the copies you published, with
+    | livewire/blaze. Run "php artisan view:clear" after changing this.
     |
     */
 

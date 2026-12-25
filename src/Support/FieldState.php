@@ -5,6 +5,7 @@ namespace Rishadblack\WireBootstrap\Support;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\ComponentAttributeBag;
 use Illuminate\View\Factory;
+use Livewire\Component;
 
 /**
  * Everything a form field view needs, resolved once per field: the wire:model
@@ -31,6 +32,9 @@ class FieldState
         public readonly ?string $error,
         public readonly ?string $requiredMarker,
         public readonly ?string $optionalMarker,
+        public readonly ?string $errorId = null,
+        public readonly ?string $helpId = null,
+        public readonly ?string $describedBy = null,
     ) {}
 
     /**
@@ -44,50 +48,60 @@ class FieldState
      *     help?: string|null,
      *     size?: string|null,
      *     floating?: mixed,
-     * } $props
+     *     option?: mixed,
+     * } $props  "option" is the value of one checkbox of several bound to the same property
      */
     public static function resolve(ComponentAttributeBag $attributes, array $props, ?Factory $view = null): self
     {
-        $wireModel = $attributes->whereStartsWith('wire:model')->getAttributes();
-        $model = $wireModel === [] ? null : head(array_values($wireModel));
-        $model = is_string($model) && $model !== '' ? $model : null;
+        $view ??= app('view');
+        $defaults = FieldDefaults::current();
+
+        $model = self::firstAttribute($attributes, 'wire:model');
 
         $label = self::stringOrNull($props['label'] ?? null);
         $name = self::stringOrNull($props['name'] ?? null) ?? $model;
-        $id = self::stringOrNull($props['id'] ?? null) ?? self::deriveId($name);
+        $id = self::stringOrNull($props['id'] ?? null)
+            ?? self::deriveId(self::optionKey($name, $props['option'] ?? null), self::componentId($view));
         $errorKey = $model ?? $name;
+        $help = self::stringOrNull($props['help'] ?? null);
 
         $required = self::boolean($props['required'] ?? false);
         $optional = self::boolean($props['optional'] ?? false);
-        $floating = self::boolean($props['floating'] ?? config('wire-bootstrap.defaults.floating', false));
+        $floating = self::boolean($props['floating'] ?? $defaults->floating);
 
-        $size = self::stringOrNull($props['size'] ?? null) ?? config('wire-bootstrap.defaults.size');
+        $size = self::stringOrNull($props['size'] ?? null) ?? $defaults->size;
         $size = in_array($size, ['sm', 'lg'], true) ? $size : null;
 
-        $placeholder = self::resolvePlaceholder($props['placeholder'] ?? null, $label, $floating);
-
         [$invalid, $error] = self::resolveError($errorKey, $view);
+
+        $errorId = $invalid && $id !== null ? $id.'-error' : null;
+        $helpId = $help !== null && $id !== null ? $id.'-help' : null;
+
+        $describedBy = implode(' ', array_filter([
+            self::attributeText($attributes->get('aria-describedby')),
+            $errorId,
+            $helpId,
+        ]));
 
         return new self(
             model: $model,
             name: $name,
             id: $id,
             label: $label,
-            placeholder: $placeholder,
+            placeholder: self::resolvePlaceholder($props['placeholder'] ?? null, $label, $floating, $defaults),
             required: $required,
             optional: $optional,
-            help: self::stringOrNull($props['help'] ?? null),
+            help: $help,
             size: $size,
             floating: $floating && $label !== null,
             errorKey: $errorKey,
             invalid: $invalid,
             error: $error,
-            requiredMarker: $required && config('wire-bootstrap.markers.required', true)
-                ? __('wire-bootstrap::wire-bootstrap.required_marker')
-                : null,
-            optionalMarker: $optional && config('wire-bootstrap.markers.optional', true)
-                ? __('wire-bootstrap::wire-bootstrap.optional_marker')
-                : null,
+            requiredMarker: $required ? $defaults->requiredMarker : null,
+            optionalMarker: $optional ? $defaults->optionalMarker : null,
+            errorId: $errorId,
+            helpId: $helpId,
+            describedBy: $describedBy === '' ? null : $describedBy,
         );
     }
 
@@ -95,20 +109,42 @@ class FieldState
      * Derive a stable, collision-free HTML id from the field name. Dotted
      * Livewire names become hyphenated with a short hash suffix so that
      * "user.name" and "user-name" never collide, while plain names stay as-is.
+     * The scope (the Livewire component id) keeps two components on one page
+     * that bind the same property apart.
      */
-    public static function deriveId(?string $name): ?string
+    public static function deriveId(?string $name, ?string $scope = null): ?string
     {
         if ($name === null) {
             return null;
         }
 
-        $sanitized = preg_replace('/[^A-Za-z0-9_-]/', '-', $name) ?? $name;
+        $id = preg_replace('/[^A-Za-z0-9_-]/', '-', $name) ?? $name;
 
-        if ($sanitized === $name) {
-            return $name;
+        if ($id !== $name) {
+            $id .= '-'.substr(md5($name), 0, 6);
         }
 
-        return $sanitized.'-'.substr(md5($name), 0, 6);
+        return $scope === null ? $id : $id.'-'.$scope;
+    }
+
+    /**
+     * The id of the Livewire component being rendered, null outside Livewire. Livewire shares the component with every
+     * view for the length of its render (islands included) and keeps the id across requests.
+     */
+    public static function componentId(Factory $view): ?string
+    {
+        $component = $view->shared('__livewire');
+
+        return $component instanceof Component ? $component->getId() : null;
+    }
+
+    /**
+     * What a button's loading state waits for: its wire:target, else its wire:click with any modifiers.
+     */
+    public static function loadingTarget(ComponentAttributeBag $attributes): ?string
+    {
+        return self::attributeText($attributes->get('wire:target'))
+            ?? self::firstAttribute($attributes, 'wire:click');
     }
 
     public static function boolean(mixed $value, bool $default = false): bool
@@ -129,6 +165,38 @@ class FieldState
         return filter_var($value, FILTER_VALIDATE_BOOLEAN);
     }
 
+    /**
+     * The value of a directive, with or without modifiers (wire:model, wire:model.live, ...).
+     */
+    protected static function firstAttribute(ComponentAttributeBag $attributes, string $directive): ?string
+    {
+        foreach ($attributes->getAttributes() as $key => $value) {
+            if ($key === $directive || str_starts_with((string) $key, $directive.'.')) {
+                return self::attributeText($value);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The plain text of a value from the attribute bag. Bound and echoed values arrive there already escaped, so
+     * echoing one again would escape it twice.
+     */
+    protected static function attributeText(mixed $value): ?string
+    {
+        $value = self::stringOrNull($value);
+
+        return $value !== null && str_contains($value, '&')
+            ? html_entity_decode($value, ENT_QUOTES | ENT_HTML5)
+            : $value;
+    }
+
+    protected static function optionKey(?string $name, mixed $option): ?string
+    {
+        return $name !== null && is_scalar($option) ? $name.'.'.$option : $name;
+    }
+
     protected static function stringOrNull(mixed $value): ?string
     {
         return is_string($value) && $value !== '' ? $value : null;
@@ -139,7 +207,7 @@ class FieldState
      * default the label produces one. Floating labels require a placeholder,
      * so the label is used even when auto placeholders are off.
      */
-    protected static function resolvePlaceholder(mixed $placeholder, ?string $label, bool $floating): ?string
+    protected static function resolvePlaceholder(mixed $placeholder, ?string $label, bool $floating, FieldDefaults $defaults): ?string
     {
         if (is_string($placeholder)) {
             return $placeholder === '' ? null : $placeholder;
@@ -149,8 +217,8 @@ class FieldState
             return null;
         }
 
-        if (config('wire-bootstrap.defaults.show_placeholder', true)) {
-            return __('wire-bootstrap::wire-bootstrap.placeholder', ['label' => $label]);
+        if ($defaults->showPlaceholder) {
+            return $defaults->placeholder($label);
         }
 
         return $floating ? $label : null;
@@ -163,15 +231,13 @@ class FieldState
      *
      * @return array{0: bool, 1: string|null}
      */
-    protected static function resolveError(?string $errorKey, ?Factory $view): array
+    protected static function resolveError(?string $errorKey, Factory $view): array
     {
         if ($errorKey === null) {
             return [false, null];
         }
 
-        $view ??= app('view');
-
-        $errors = $view->shared('errors', new ViewErrorBag);
+        $errors = $view->shared('errors');
 
         if (! $errors instanceof ViewErrorBag || ! $errors->has($errorKey)) {
             return [false, null];

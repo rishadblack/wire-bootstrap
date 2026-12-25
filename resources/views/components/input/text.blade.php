@@ -35,7 +35,9 @@
         @if ($field->placeholder !== null) placeholder="{{ $field->placeholder }}" @endif
         @if ($field->required) aria-required="true" @endif
         @if ($datalist) list="{{ $field->id }}-list" @endif
-        {{ $attributes->class([
+        @if ($field->invalid) aria-invalid="true" @endif
+        @if ($field->describedBy) aria-describedby="{{ $field->describedBy }}" @endif
+        {{ $attributes->except('aria-describedby')->class([
             'form-control',
             'form-control-sm' => $field->size === 'sm',
             'form-control-lg' => $field->size === 'lg',

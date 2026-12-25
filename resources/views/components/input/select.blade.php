@@ -37,7 +37,9 @@
         @if ($field->name) name="{{ $field->name }}{{ $multiple ? '[]' : '' }}" @endif
         @if ($field->required) aria-required="true" @endif
         @if (filled($rows) && (int) $rows > 0) size="{{ (int) $rows }}" @endif
-        {{ $attributes->class([
+        @if ($field->invalid) aria-invalid="true" @endif
+        @if ($field->describedBy) aria-describedby="{{ $field->describedBy }}" @endif
+        {{ $attributes->except('aria-describedby')->class([
             'form-select',
             'form-select-sm' => $field->size === 'sm',
             'form-select-lg' => $field->size === 'lg',

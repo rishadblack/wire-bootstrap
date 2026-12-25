@@ -132,3 +132,30 @@ it('reports no error when the bag has none for the field', function () {
     expect($field->invalid)->toBeFalse()
         ->and($field->error)->toBeNull();
 });
+
+it('reads a bound model without its html escaping', function () {
+    $field = resolveField(['wire:model' => 'items.a&amp;b.name']);
+
+    expect($field->name)->toBe('items.a&b.name')
+        ->and($field->errorKey)->toBe('items.a&b.name');
+});
+
+it('follows config and locale changes within one request', function () {
+    expect(resolveField([], ['label' => 'Name', 'required' => true])->placeholder)->toBe('Type Name');
+
+    app('translator')->addLines(['wire-bootstrap.placeholder' => ':Label likhun', 'wire-bootstrap.required_marker' => '!'], 'bn', 'wire-bootstrap');
+    app()->setLocale('bn');
+
+    $field = resolveField([], ['label' => 'name', 'required' => true]);
+
+    expect($field->placeholder)->toBe('Name likhun')
+        ->and($field->requiredMarker)->toBe('!');
+
+    config()->set('wire-bootstrap.markers.required', false);
+    config()->set('wire-bootstrap.defaults.floating', true);
+
+    $field = resolveField([], ['label' => 'Name', 'required' => true]);
+
+    expect($field->requiredMarker)->toBeNull()
+        ->and($field->floating)->toBeTrue();
+});

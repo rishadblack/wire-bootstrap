@@ -27,7 +27,7 @@
 
 <x-wire-bootstrap::field :field="$field" :wrapper-class="$wrapperClass" :feedback-block="true">
     <div x-data="{ uploading: false, progress: 0 }"
-        x-on:livewire-upload-start="uploading = true"
+        x-on:livewire-upload-start="uploading = true; progress = 0"
         x-on:livewire-upload-finish="uploading = false; progress = 0"
         x-on:livewire-upload-cancel="uploading = false; progress = 0"
         x-on:livewire-upload-error="uploading = false"
@@ -39,7 +39,9 @@
             @if ($multiple) multiple @endif
             @if ($accept) accept="{{ $accept }}" @endif
             @if ($field->required) aria-required="true" @endif
-            {{ $attributes->class([
+            @if ($field->invalid) aria-invalid="true" @endif
+            @if ($field->describedBy) aria-describedby="{{ $field->describedBy }}" @endif
+            {{ $attributes->except('aria-describedby')->class([
                 'form-control',
                 'form-control-sm' => $field->size === 'sm',
                 'form-control-lg' => $field->size === 'lg',

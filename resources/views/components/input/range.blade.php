@@ -25,21 +25,27 @@
     'floating' => false,
 ], $__env))
 
+@php($live = $field->model !== null && \Rishadblack\WireBootstrap\Support\FieldState::componentId($__env) !== null
+    ? '$wire.$get('.\Illuminate\Support\Js::from($field->model).'); '
+    : '')
+
 <x-wire-bootstrap::field :field="$field" :wrapper-class="$wrapperClass">
-    <div @if ($showValue) x-data="{ value: '' }" x-init="value = $refs.range.value" @endif>
+    {{-- The browser sets the value after this element starts, and a change made by the server fires no input event. --}}
+    <div @if ($showValue) x-data="{ value: '' }" x-effect="{{ $live }}$nextTick(() => value = $refs.range.value)" @endif>
         <input
             type="range"
-            x-ref="range"
-            @if ($showValue) x-on:input="value = $refs.range.value" @endif
+            @if ($showValue) x-ref="range" x-on:input="value = $refs.range.value" @endif
             @if ($field->id) id="{{ $field->id }}" @endif
             @if ($field->name) name="{{ $field->name }}" @endif
             @if ($min !== null) min="{{ $min }}" @endif
             @if ($max !== null) max="{{ $max }}" @endif
             @if ($step !== null) step="{{ $step }}" @endif
-            {{ $attributes->class(['form-range', 'is-invalid' => $field->invalid]) }}
+            @if ($field->invalid) aria-invalid="true" @endif
+            @if ($field->describedBy) aria-describedby="{{ $field->describedBy }}" @endif
+            {{ $attributes->except('aria-describedby')->class(['form-range', 'is-invalid' => $field->invalid]) }}
         />
         @if ($showValue)
-            <output class="form-text" for="{{ $field->id }}" x-text="value"></output>
+            <output class="form-text" @if ($field->id) for="{{ $field->id }}" @endif x-text="value"></output>
         @endif
     </div>
 </x-wire-bootstrap::field>
