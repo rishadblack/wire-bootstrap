@@ -1,0 +1,29 @@
+// Sass 2 removed the global red(), green() and blue() that Bootstrap 5.3 calls, and Bootstrap expects them to
+// return whole numbers. Import this before Bootstrap. The compiled CSS is the same with and without it on Sass 1.
+@use 'sass:color';
+@use 'sass:math';
+@use 'sass:meta';
+
+@function red($color) {
+    @if meta.function-exists('channel', 'color') {
+        @return math.round(color.channel($color, 'red', $space: rgb));
+    }
+
+    @return color.red($color);
+}
+
+@function green($color) {
+    @if meta.function-exists('channel', 'color') {
+        @return math.round(color.channel($color, 'green', $space: rgb));
+    }
+
+    @return color.green($color);
+}
+
+@function blue($color) {
+    @if meta.function-exists('channel', 'color') {
+        @return math.round(color.channel($color, 'blue', $space: rgb));
+    }
+
+    @return color.blue($color);
+}
