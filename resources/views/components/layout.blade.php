@@ -11,8 +11,8 @@
     <title>{{ $title ?? config('app.name') }}</title>
 
     @if (config('wire-bootstrap.theme.dark_mode'))
-        {{-- Pre-paint theme application; the package's single inline script (add a CSP nonce here if you publish the view). --}}
-        <script>
+        {{-- Pre-paint theme application; the package's single inline script. It carries the nonce of Vite::useCspNonce(). --}}
+        <script @if ($nonce = \Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ $nonce }}" @endif>
             (() => {
                 try {
                     const stored = localStorage.getItem('wb-theme') || @js((string) config('wire-bootstrap.theme.default', 'light'));

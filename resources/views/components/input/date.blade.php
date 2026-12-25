@@ -1,3 +1,9 @@
+{{--
+    Date field. The visitor sees `format` (or the configured display format); wire:model receives ISO: "2026-10-08",
+    "2026-10-08 14:30" with `time`, "14:30" for a time only, and "2026-10-08 to 2026-10-12" with `range` (only the
+    first date until the second is picked). `wire-format` takes "iso", "display" or flatpickr tokens. Either format,
+    and any ISO date, is read back. Behaviour: Alpine `wbDatepicker`.
+--}}
 @props([
     'label' => null,
     'name' => null,
@@ -11,6 +17,7 @@
     'date' => true,
     'time' => false,
     'format' => null,
+    'wireFormat' => null,
     'minDate' => null,
     'maxDate' => null,
     'inline' => false,
@@ -36,6 +43,7 @@
     'date' => $date,
     'time' => $time,
     'format' => $format,
+    'wireFormat' => $wireFormat,
     'minDate' => $minDate,
     'maxDate' => $maxDate,
     'inline' => $inline,
@@ -46,10 +54,16 @@
 ]))
 
 <x-wire-bootstrap::field :field="$field" :wrapper-class="$wrapperClass" :feedback-block="true">
-    {{-- The picker lives behind wire:ignore, so the invalid state is kept on this wrapper (which Livewire does update)
-         and copied onto the input by wbDatepicker; the error under the field is shown with d-block for the same reason. --}}
-    <div @class(['wb-date', 'is-invalid' => $field->invalid])>
-    <div wire:ignore wire:key="wb-date-{{ $field->id }}" x-data="wbDatepicker(@js($picker + ['model' => $field->model]))">
+    {{-- The picker lives behind wire:ignore, so its settings and the invalid state are kept on this wrapper (which
+         Livewire does update) and wbDatepicker follows them; the error under the field is shown with d-block for the
+         same reason. --}}
+    <div
+        wire:key="wb-date-{{ $field->id }}"
+        @class(['wb-date', 'is-invalid' => $field->invalid])
+        x-data="wbDatepicker"
+        data-wb-config="{{ json_encode($picker + ['model' => $field->model]) }}"
+    >
+    <div wire:ignore>
         <input
             type="text"
             x-ref="input"

@@ -12,12 +12,12 @@ function shareCodeErrors(array $messages): void
 }
 
 /**
- * The Alpine mount data is JSON inside JSON.parse('...') with quotes escaped
- * as backslash-u0022; turn them back into quotes so assertions stay readable.
+ * The Alpine mount data is JSON inside an attribute, with its quotes escaped as
+ * &quot;; turn them back into quotes so assertions stay readable.
  */
 function alpineJson(string $html): string
 {
-    return str_replace(chr(92).'u0022', '"', $html);
+    return str_replace('&quot;', '"', $html);
 }
 
 // input.code -------------------------------------------------------------------
@@ -25,7 +25,7 @@ function alpineJson(string $html): string
 it('renders four groups of four with wire:model on the alpine group', function () {
     $html = alpineJson($this->render('<x-wb::input.code label="Licence key" wire:model="licence" />'));
 
-    expect($html)->toContain('x-data="wbCode(')
+    expect($html)->toContain('x-data="wbCode"')
         ->toContain('x-modelable="value"')
         ->toContain('wire:model="licence"')
         ->toContain('role="group"')
@@ -150,7 +150,7 @@ it('builds the code mount data with normalised booleans', function () {
 it('renders the pin pad with keys, dots and the bound alpine root', function () {
     $html = alpineJson($this->render('<x-wb::pin-pad label="Enter your PIN" wire:model="pin" />'));
 
-    expect($html)->toContain('x-data="wbPinPad(')
+    expect($html)->toContain('x-data="wbPinPad"')
         ->toContain('x-modelable="value"')
         ->toContain('wire:model="pin"')
         ->toContain('role="group"')
@@ -166,7 +166,7 @@ it('renders the pin pad with keys, dots and the bound alpine root', function () 
         ->toContain('x-on:click="press(9)"')
         ->toContain('x-on:click="erase()"')
         ->toContain('x-on:click="done()"')
-        ->toContain('length() < 4')
+        ->toContain('x-bind:aria-disabled="submitDisabled()"')
         ->toContain('min":4')
         ->toContain('max":6')
         ->toContain('autoSubmit":true')
@@ -230,7 +230,7 @@ it('renders the error state from the bag', function () {
 it('renders a hidden input for plain form posts when named', function () {
     $html = alpineJson($this->render('<x-wb::pin-pad name="pin" />'));
 
-    expect($html)->toContain('<input type="hidden" name="pin" x-bind:value="value ?? \'\'" />');
+    expect($html)->toContain('<input type="hidden" name="pin" x-bind:value="digits()" />');
 });
 
 it('ships the alpine components and styles', function () {
@@ -240,7 +240,7 @@ it('ships the alpine components and styles', function () {
     expect($js)->toContain("Alpine.data('wbCode'")
         ->toContain("Alpine.data('wbPinPad'")
         ->toContain("'wb-pin-submit'")
-        ->toContain('$wire.$call(config.submit)')
+        ->toContain('$wire.$call(this.config.submit)')
         ->and($scss)->toContain('.wb-code-group')
         ->toContain('.wb-pin-key');
 });

@@ -36,6 +36,7 @@ class DateEditorPage extends Component
             <button wire:click="clear">Clear all</button>
             <button wire:click="disableOneDay">Disable one day</button>
             <x-wb::input.date wire:model="day" id="day" label="Day" />
+            <x-wb::input.date wire:model="day" id="same-day" label="Same day" />
             <x-wb::input.editor wire:model="body" id="body" label="Body" />
         </div>
         BLADE;

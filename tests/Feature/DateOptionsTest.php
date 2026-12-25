@@ -5,21 +5,21 @@ use Rishadblack\WireBootstrap\Support\DateOptions;
 it('builds date-only options with the configured display format', function () {
     $built = DateOptions::build([]);
 
-    expect($built['options']['dateFormat'])->toBe('d-M-Y')
+    expect($built['options']['altFormat'])->toBe('d-M-Y')
         ->and($built['options']['enableTime'])->toBeFalse()
         ->and($built['options']['noCalendar'])->toBeFalse()
         ->and($built['options']['inline'])->toBeFalse();
 });
 
 it('switches formats for datetime and time-only fields', function () {
-    expect(DateOptions::build(['time' => true])['options']['dateFormat'])->toBe('d-M-Y h:i K')
+    expect(DateOptions::build(['time' => true])['options']['altFormat'])->toBe('d-M-Y h:i K')
         ->and(DateOptions::build(['time' => true])['options']['enableTime'])->toBeTrue()
         ->and(DateOptions::build(['date' => false, 'time' => true])['options'])
-        ->toMatchArray(['dateFormat' => 'h:i K', 'noCalendar' => true]);
+        ->toMatchArray(['altFormat' => 'h:i K', 'noCalendar' => true]);
 });
 
 it('honours an explicit format over the derived one', function () {
-    expect(DateOptions::build(['format' => 'Y/m/d'])['options']['dateFormat'])->toBe('Y/m/d');
+    expect(DateOptions::build(['format' => 'Y/m/d'])['options']['altFormat'])->toBe('Y/m/d');
 });
 
 it('passes min, max and default dates only when set', function () {
@@ -66,4 +66,38 @@ it('converts enable and disable date lists', function () {
     expect($built['enable'])->toBe(['2026-06-25'])
         ->and($built['disable'])->toBe(['2026-06-26'])
         ->and($built['disableAll'])->toBeFalse();
+});
+
+it('sends iso values unless told otherwise', function () {
+    $wire = fn (array $props): string => DateOptions::build($props)['options']['dateFormat'];
+
+    expect($wire([]))->toBe('Y-m-d')
+        ->and($wire(['time' => true]))->toBe('Y-m-d H:i')
+        ->and($wire(['date' => false, 'time' => true]))->toBe('H:i')
+        ->and($wire(['wireFormat' => 'd/m/Y']))->toBe('d/m/Y')
+        ->and($wire(['wireFormat' => 'display', 'format' => 'j F Y']))->toBe('j F Y');
+
+    config()->set('wire-bootstrap.date.wire_format', null);
+
+    expect($wire([]))->toBe('d-M-Y')
+        ->and($wire(['wireFormat' => 'iso']))->toBe('Y-m-d');
+
+    // A config file published by 1.x.
+    config()->set('wire-bootstrap.date', ['display_format' => 'd/m/Y']);
+
+    expect($wire([]))->toBe('Y-m-d');
+});
+
+it('keeps the time of limits only when the field has one', function () {
+    $limits = fn (array $props): array => array_intersect_key(
+        DateOptions::build($props + ['minDate' => '25-06-2026 14:30', 'maxDate' => '26-Jun-2026'])['options'],
+        array_flip(['minDate', 'maxDate', 'minTime', 'maxTime']),
+    );
+
+    expect($limits([]))->toBe(['minDate' => '2026-06-25', 'maxDate' => '2026-06-26'])
+        ->and($limits(['time' => true]))->toBe(['minDate' => '2026-06-25 14:30', 'maxDate' => '2026-06-26 23:59'])
+        ->and($limits(['date' => false, 'time' => true, 'minDate' => '9:00 AM', 'maxDate' => '18:30:00']))
+        ->toBe(['minTime' => '09:00', 'maxTime' => '18:30'])
+        ->and($limits(['time' => true, 'minDate' => new DateTimeImmutable('2026-06-25 08:15')])['minDate'])
+        ->toBe('2026-06-25 08:15');
 });

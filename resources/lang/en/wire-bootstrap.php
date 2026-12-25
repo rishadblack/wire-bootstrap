@@ -13,5 +13,7 @@ return [
     'pin_entered' => ':count of :max digits entered',
     'pin_erase' => 'Delete last digit',
     'pin_submit' => 'OK',
+    'password_show' => 'Show password',
+    'theme_toggle' => 'Toggle color theme',
 
 ];

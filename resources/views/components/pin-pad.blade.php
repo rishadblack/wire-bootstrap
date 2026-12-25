@@ -44,7 +44,8 @@
 <div @class(['wb-field', 'wb-pin-field', $wrapperClass])>
     <div
         id="{{ $baseId }}"
-        x-data="wbPinPad(@js([
+        x-data="wbPinPad"
+        data-wb-config="{{ json_encode([
             'min' => $min,
             'max' => $max,
             'submit' => is_string($submit) && $submit !== '' ? $submit : null,
@@ -52,14 +53,14 @@
             'disabled' => $disabled,
             'autofocus' => \Rishadblack\WireBootstrap\Support\FieldState::boolean($autofocus),
             'status' => __('wire-bootstrap::wire-bootstrap.pin_entered', ['count' => ':count', 'max' => ':max']),
-        ]))"
+        ]) }}"
         x-modelable="value"
         role="group"
         tabindex="{{ $disabled ? '-1' : '0' }}"
         @if ($field->label) aria-labelledby="{{ $baseId }}-label" @else aria-label="{{ __('wire-bootstrap::wire-bootstrap.pin_label') }}" @endif
         @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
         @if ($disabled) aria-disabled="true" @endif
-        x-bind:aria-busy="busy ? 'true' : 'false'"
+        x-bind:aria-busy="busyState()"
         @if ($globalKeys) x-on:keydown.window="keydown($event)" @else x-on:keydown="keydown($event)" @endif
         {{ $attributes->class([
             'wb-pin-pad',
@@ -74,12 +75,12 @@
         @endif
 
         @if ($field->name)
-            <input type="hidden" name="{{ $field->name }}" x-bind:value="value ?? ''" />
+            <input type="hidden" name="{{ $field->name }}" x-bind:value="digits()" />
         @endif
 
         <div class="wb-pin-dots" dir="ltr" aria-hidden="true">
             @for ($i = 1; $i <= $max; $i++)
-                <span class="wb-pin-dot" x-show="{{ $i }} <= shown()" x-bind:class="{ 'is-filled': length() >= {{ $i }} }" @if ($i > $min) style="display: none;" @endif></span>
+                <span class="wb-pin-dot" x-show="dotVisible({{ $i }})" x-bind:class="dotClass({{ $i }})" @if ($i > $min) style="display: none;" @endif></span>
             @endfor
         </div>
         <span class="visually-hidden" role="status" aria-live="polite" x-text="status()"></span>
@@ -97,7 +98,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.83 5.146a.5.5 0 0 0 0 .708L7.975 8l-2.147 2.146a.5.5 0 0 0 .707.708l2.147-2.147 2.146 2.147a.5.5 0 0 0 .707-.708L9.39 8l2.146-2.146a.5.5 0 0 0-.707-.708L8.683 7.293 6.536 5.146a.5.5 0 0 0-.707 0z"/><path d="M13.683 1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7.08a2 2 0 0 1-1.519-.698L.241 8.65a1 1 0 0 1 0-1.302L5.084 1.7A2 2 0 0 1 6.603 1zm-7.08 1a1 1 0 0 0-.76.35L1 8l4.844 5.65a1 1 0 0 0 .759.35h7.08a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z"/></svg>
             </button>
             <button type="button" class="wb-pin-key" x-on:click="press(0)" @if ($disabled) disabled @endif>0</button>
-            <button type="button" class="wb-pin-key wb-pin-key-submit" x-on:click="done()" aria-label="{{ __('wire-bootstrap::wire-bootstrap.pin_submit') }}" x-bind:aria-disabled="length() < {{ $min }} ? 'true' : 'false'" @if ($disabled) disabled @endif>
+            <button type="button" class="wb-pin-key wb-pin-key-submit" x-on:click="done()" aria-label="{{ __('wire-bootstrap::wire-bootstrap.pin_submit') }}" x-bind:aria-disabled="submitDisabled()" @if ($disabled) disabled @endif>
                 {{-- Bootstrap Icons (MIT): check-lg --}}
                 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></svg>
             </button>

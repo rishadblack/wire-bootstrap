@@ -43,6 +43,7 @@
         {{ $slot }}
     @endif
     @if (filled($src))
-        <img src="{{ $src }}" alt="" loading="lazy" onerror="this.remove()">
+        {{-- wire-bootstrap.js removes the image when it fails to load. --}}
+        <img src="{{ $src }}" alt="" loading="lazy">
     @endif
 </span>
