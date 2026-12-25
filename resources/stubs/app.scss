@@ -1,18 +1,11 @@
-// wire-bootstrap ------------------------------------------------------------
-// 1. Your Bootstrap variable overrides. They must come before Bootstrap.
+// 1. Your Bootstrap variable overrides. They must come before the import below.
 //    https://getbootstrap.com/docs/5.3/customize/sass/
 //
 // $primary: #6f42c1;
 // $enable-shadows: true;
 
-// 2. Bootstrap source (compiled by the "sass" npm package through Vite).
-@import 'bootstrap/scss/bootstrap';
+// 2. Bootstrap, the widget styles and the wire-bootstrap theme layer (_wire-bootstrap.scss,
+//    which `php artisan wire-bootstrap:install` keeps up to date).
+@import 'wire-bootstrap';
 
-// 3. Styles required by the installed wire-* packages.
-@import 'flatpickr/dist/flatpickr';
-@import 'quill/dist/quill.snow';
-__WB_SIBLING_STYLES__
-// 4. wire-bootstrap theme layer: restyles the widgets above for light and dark mode.
-@import '../../vendor/rishadblack/wire-bootstrap/resources/scss/wire-bootstrap';
-
-// 5. Your own styles below.
+// 3. Your own styles below.

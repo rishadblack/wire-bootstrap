@@ -1,0 +1,13 @@
+// Managed by `php artisan wire-bootstrap:install`: running the command again
+// regenerates this file. Put your variable overrides and styles in app.scss.
+
+// Bootstrap, compiled from source. The first file lets it compile with Sass 2 as well.
+@import '../../vendor/rishadblack/wire-bootstrap/resources/scss/sass-globals';
+@import 'bootstrap/scss/bootstrap';
+
+// Styles of the widgets that wire-bootstrap and the installed wire-* packages use.
+@import 'flatpickr/dist/flatpickr';
+@import 'quill/dist/quill.snow';
+__WB_SIBLING_STYLES__
+// wire-bootstrap theme layer: restyles the widgets above for light and dark mode.
+@import '../../vendor/rishadblack/wire-bootstrap/resources/scss/wire-bootstrap';
