@@ -1,0 +1,22 @@
+{
+    "name": "wire-bootstrap",
+    "private": true,
+    "type": "module",
+    "description": "Browser script of rishadblack/wire-bootstrap. The PHP package ships it; this file declares its peer dependencies and the tools for the browser tests.",
+    "scripts": {
+        "build:test": "vite build --config tests/Browser/vite.config.js"
+    },
+    "peerDependencies": {
+        "bootstrap": "^5.3.9",
+        "flatpickr": "^4.6.13",
+        "quill": "^2.0.3"
+    },
+    "devDependencies": {
+        "@popperjs/core": "^2.11.8",
+        "bootstrap": "^5.3.9",
+        "flatpickr": "^4.6.13",
+        "playwright": "~1.65.2",
+        "quill": "^2.0.3",
+        "vite": "^8.4.6"
+    }
+}
