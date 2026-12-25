@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 
@@ -7,7 +8,7 @@ it('renders the date field with flatpickr mount data behind wire:ignore', functi
     $html = $this->render('<x-wire-bootstrap::input.date label="Joined" wire:model="joined_at" :enable-dates="[\'25-Jun-2026\']" />');
 
     expect($html)->toContain('wire:ignore')
-        ->toContain('x-data="wbDatepicker(')
+        ->toContain('x-data="wbDatepicker"')
         ->toContain('x-ref="input"')
         ->toContain('wire:model="joined_at"')
         ->toContain('2026-06-25')
@@ -52,7 +53,7 @@ it('renders tabs from items with the first tab active by default', function () {
         </x-wire-bootstrap::tabs>
         BLADE);
 
-    expect($html)->toContain('x-data="wbTabs(')
+    expect($html)->toContain('x-data="wbTabs"')
         ->toContain('nav nav-tabs')
         ->toContain('>Info</button>')
         ->toContain('>Meta</button>')
@@ -78,7 +79,63 @@ it('renders the theme toggle with the configured default', function () {
 
     $html = $this->render('<x-wire-bootstrap::theme-toggle />');
 
-    expect($html)->toContain('x-data="wbThemeToggle(')
+    expect($html)->toContain('x-data="wbThemeToggle"')
         ->toContain('dark')
         ->toContain('x-on:click="toggle()"');
+});
+
+it('keeps the settings of a date field on the element livewire updates', function () {
+    $html = $this->render('<x-wire-bootstrap::input.date wire:model="day" min-date="2026-06-01" wire-format="display" />');
+
+    expect(strpos($html, 'data-wb-config'))->toBeLessThan(strpos($html, 'wire:ignore'))
+        ->and(html_entity_decode($html))->toContain('"minDate":"2026-06-01"')
+        ->toContain('"dateFormat":"d-M-Y"')
+        ->toContain('"model":"day"');
+});
+
+it('connects tabs and panes by ids of their own instance', function () {
+    $tabs = <<<'BLADE'
+        <x-wire-bootstrap::tabs :items="['info' => 'Info', 2 => 'Two']" :default="2">
+            <x-wire-bootstrap::tab key="info">Info pane</x-wire-bootstrap::tab>
+            <x-wire-bootstrap::tab key="2" active>Two pane</x-wire-bootstrap::tab>
+        </x-wire-bootstrap::tabs>
+        BLADE;
+    $html = $this->render($tabs.$tabs.str_replace('::tabs :items', '::tabs id="mine" :items', $tabs));
+
+    preg_match_all('/ id="([^"]+)"/', $html, $ids);
+    preg_match_all('/aria-controls="([^"]+)"/', $html, $controls);
+
+    expect($ids[1])->toHaveCount(15)
+        ->and(array_unique($ids[1]))->toHaveCount(15)
+        ->and(array_diff($controls[1], $ids[1]))->toBe([])
+        ->and($html)->toContain('id="mine"')
+        ->not->toContain('wb-tabs-pending')
+        ->and(substr_count($html, 'aria-selected="true"'))->toBe(3)
+        ->and(substr_count($html, 'role="tabpanel"'))->toBe(6);
+});
+
+it('puts the csp nonce on the inline script of the layout', function () {
+    $this->withoutVite();
+    $layout = '<x-wire-bootstrap::layout>Hi</x-wire-bootstrap::layout>';
+
+    expect($this->render($layout))->not->toContain('nonce=');
+
+    Vite::useCspNonce('abc123');
+
+    expect($this->render($layout))->toContain('<script  nonce="abc123" >');
+});
+
+it('writes no javascript beyond method calls and properties into its views', function () {
+    $html = $this->render(<<<'BLADE'
+        <x-wb::tabs :items="['a' => 'A']"><x-wb::tab key="a">A</x-wb::tab></x-wb::tabs>
+        <x-wb::input.date wire:model="day" /><x-wb::input.editor wire:model="body" /><x-wb::input.code wire:model="code" />
+        <x-wb::input.password wire:model="secret" /><x-wb::pin-pad wire:model="pin" />
+        <x-wb::theme-toggle /><x-wb::avatar src="/a.png" name="Ann" />
+        BLADE);
+
+    preg_match_all('/ (?:x-(?!ref|cloak|modelable)[\w:.-]+)="([^"]*)"/', $html, $expressions);
+
+    expect($expressions[1])->not->toBeEmpty()
+        ->each->toMatch('/^[\w$.]+(\((\d+|\$el|\$event)?(, \$event)?\))?$/')
+        ->and($html)->not->toMatch('/ on\w+=/');
 });

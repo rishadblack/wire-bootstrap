@@ -49,7 +49,8 @@
     @endif
 
     <div
-        x-data="wbCode(@js($options))"
+        x-data="wbCode"
+        data-wb-config="{{ json_encode($options) }}"
         x-modelable="value"
         role="group"
         dir="ltr"
@@ -81,7 +82,7 @@
                 @if ($field->invalid) aria-invalid="true" @endif
                 @if ($disabled) disabled @endif
                 @if ($autofocus && $index === 0) autofocus @endif
-                x-on:focus="$event.target.select()"
+                x-on:focus="selectBox($event)"
                 x-on:input="typed({{ $index }}, $event)"
                 x-on:paste.prevent="pasted({{ $index }}, $event)"
                 x-on:keydown="keydown({{ $index }}, $event)"

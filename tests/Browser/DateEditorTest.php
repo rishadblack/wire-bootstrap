@@ -59,6 +59,8 @@ it('keeps one toolbar and a working editor after navigating back', function () {
     $page->script('history.back()');
     $page->assertQueryStringMissing('again')
         ->assertScript("document.querySelectorAll('.ql-toolbar').length", 1)
+        ->assertScript("document.getElementById('day').value", '08-Oct-2026')
+        ->assertScript("document.querySelectorAll('.wb-date input').length", 4)
         ->click('Change')
         ->assertScript(EDITOR, '<p>Second</p>')
         ->assertNoJavaScriptErrors();

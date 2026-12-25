@@ -2,6 +2,8 @@
     Rich text editor (Quill 2, "snow" theme). The wire:model binding sits on a
     hidden input; the Alpine component writes the HTML there on every edit.
     The value is user-supplied HTML: sanitize it before echoing with {!! !!}.
+    Content keeps only the formats the toolbar offers (headings, images, ...);
+    `formats` allows more, as an array or "header,image,video".
 --}}
 @props([
     'label' => null,
@@ -13,6 +15,7 @@
     'help' => null,
     'wrapperClass' => null,
     'toolbar' => 'basic',
+    'formats' => null,
     'height' => '10rem',
     'readOnly' => false,
 ])
@@ -33,16 +36,19 @@
         <label class="form-label" @if ($field->id) for="{{ $field->id }}" @endif>{{ $field->label }}@if ($field->requiredMarker) <span class="text-danger">{{ $field->requiredMarker }}</span>@elseif ($field->optionalMarker) <span class="text-muted">{{ $field->optionalMarker }}</span>@endif</label>
     @endif
 
+    {{-- Livewire updates this element, not what is inside wire:ignore; wbEditor follows its changes. --}}
     <div
-        wire:ignore
         wire:key="wb-editor-{{ $field->id }}"
-        x-data="wbEditor(@js([
+        @class(['wb-editor', 'is-invalid' => $field->invalid])
+        x-data="wbEditor"
+        data-wb-config="{{ json_encode([
             'placeholder' => $field->placeholder,
             'toolbar' => \Rishadblack\WireBootstrap\Support\EditorOptions::toolbar($toolbar),
+            'formats' => \Rishadblack\WireBootstrap\Support\EditorOptions::formats($toolbar, $formats),
             'readOnly' => \Rishadblack\WireBootstrap\Support\FieldState::boolean($readOnly),
-        ]))"
-        @class(['wb-editor', 'is-invalid' => $field->invalid])
+        ]) }}"
     >
+    <div wire:ignore>
         <input
             type="hidden"
             x-ref="input"
@@ -57,8 +63,9 @@
             class="form-control d-none"
             rows="4"
             @if ($field->placeholder !== null) placeholder="{{ $field->placeholder }}" @endif
-            x-on:input="$refs.input.value = $event.target.value; $refs.input.dispatchEvent(new Event('input', { bubbles: true }))"
+            x-on:input="typedPlain()"
         ></textarea>
+    </div>
     </div>
 
     @if ($field->invalid)

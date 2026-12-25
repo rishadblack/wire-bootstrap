@@ -57,4 +57,51 @@ class EditorOptions
             ],
         };
     }
+
+    /**
+     * The Quill formats the editor accepts, so pasted or loaded content keeps
+     * only what the toolbar offers: the formats of the toolbar's buttons plus
+     * the extra ones, given as a list or a comma-separated string.
+     *
+     * @param  string|array<int, mixed>|null  $toolbar
+     * @param  string|array<int, string>|null  $extra
+     * @return list<string>
+     */
+    public static function formats(string|array|null $toolbar, string|array|null $extra = null): array
+    {
+        $names = self::toolbarNames(self::toolbar($toolbar));
+
+        // Tab indents a list item, without a button for it.
+        if (in_array('list', $names, true)) {
+            $names[] = 'indent';
+        }
+
+        $extra = is_string($extra) ? explode(',', $extra) : ($extra ?? []);
+
+        return array_values(array_unique(array_filter(
+            [...$names, ...array_map(trim(...), $extra)],
+            fn (string $name): bool => $name !== '' && $name !== 'clean' && ! str_starts_with($name, 'table-'),
+        )));
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $toolbar
+     * @return list<string>
+     */
+    protected static function toolbarNames(array $toolbar): array
+    {
+        $names = [];
+
+        foreach ($toolbar as $key => $item) {
+            if (is_string($key)) {
+                $names[] = $key;
+            } elseif (is_array($item)) {
+                $names = [...$names, ...self::toolbarNames($item)];
+            } elseif (is_string($item)) {
+                $names[] = $item;
+            }
+        }
+
+        return $names;
+    }
 }

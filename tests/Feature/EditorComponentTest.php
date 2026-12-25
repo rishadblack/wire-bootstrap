@@ -8,7 +8,7 @@ it('renders the editor with a hidden bound input behind wire:ignore', function (
     $html = $this->render('<x-wire-bootstrap::input.editor label="Body" wire:model="body" />');
 
     expect($html)->toContain('wire:ignore')
-        ->toContain('x-data="wbEditor(')
+        ->toContain('x-data="wbEditor"')
         ->toContain('type="hidden"')
         ->toContain('x-ref="input"')
         ->toContain('wire:model="body"')
@@ -23,7 +23,7 @@ it('passes placeholder, toolbar preset and read-only state to the alpine compone
     $html = $this->render('<x-wire-bootstrap::input.editor label="Body" wire:model="body" toolbar="full" read-only height="20rem" />');
 
     expect($html)->toContain('code-block')
-        ->toContain('readOnly\\u0022:true')
+        ->toContain('readOnly&quot;:true')
         ->toContain('min-height: 20rem');
 });
 
@@ -69,4 +69,17 @@ it('provides a document preset with headings, colours, alignment and table butto
         ->toContain('"blockquote"')->toContain('"table"')->toContain('"table-row-add"')->toContain('"table-delete"')
         ->and($inline)->toContain('"bold"')->toContain('"color"')->toContain('"link"')
         ->not->toContain('header')->not->toContain('list')->not->toContain('table');
+});
+
+it('allows only the formats the toolbar offers, plus the extra ones', function () {
+    expect(EditorOptions::formats('basic'))->toBe(['bold', 'italic', 'underline', 'list', 'link', 'indent'])
+        ->and(EditorOptions::formats('document'))->toContain('header', 'align', 'table')
+        ->not->toContain('image', 'video', 'clean', 'table-row-add')
+        ->and(EditorOptions::formats([['bold', ['header' => [1, 2]]], 'image'], 'video, bold'))
+        ->toBe(['bold', 'header', 'image', 'video'])
+        ->and(EditorOptions::formats('inline', ['image']))->toContain('image', 'color');
+
+    $html = $this->render('<x-wire-bootstrap::input.editor wire:model="body" formats="header" />');
+
+    expect(html_entity_decode($html))->toContain('"formats":["bold","italic","underline","list","link","indent","header"]');
 });

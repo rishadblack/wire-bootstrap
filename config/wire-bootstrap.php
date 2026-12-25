@@ -58,11 +58,17 @@ return [
     | Display formats use flatpickr tokens (d-M-Y => 08-Oct-2026). The
     | "flatpickr" array is merged into every picker's options.
     |
+    | "wire_format" is what wire:model receives: 'iso' (2026-10-08, with time
+    | 2026-10-08 14:30, time only 14:30), null for the display format, as in
+    | 1.x, or flatpickr tokens for every picker. A range is always "a to b".
+    | The "wire-format" prop overrides it per field.
+    |
     */
 
     'date' => [
         'display_format' => 'd-M-Y',
         'display_format_time' => 'd-M-Y h:i K',
+        'wire_format' => 'iso',
         'flatpickr' => [],
     ],
 
