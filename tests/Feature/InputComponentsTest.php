@@ -135,8 +135,8 @@ it('renders a password field with a visibility toggle', function () {
     $html = $this->render('<x-wire-bootstrap::input.password label="Password" wire:model="password" />');
 
     expect($html)->toContain('type="password"')
-        ->toContain('x-data="{ show: false }"')
-        ->toContain('x-on:click="show = ! show"');
+        ->toContain('x-data="wbPassword"')
+        ->toContain('x-on:click="toggle()"');
 });
 
 it('renders a password field without the toggle when disabled', function () {

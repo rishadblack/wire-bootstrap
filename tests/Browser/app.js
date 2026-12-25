@@ -3,6 +3,7 @@
 import 'bootstrap/dist/css/bootstrap.css';
 import 'flatpickr/dist/flatpickr.css';
 import 'quill/dist/quill.snow.css';
+import '../../resources/scss/wire-bootstrap.scss';
 import * as bootstrap from 'bootstrap';
 import '../../resources/js/wire-bootstrap.js';
 

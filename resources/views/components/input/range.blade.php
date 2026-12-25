@@ -25,16 +25,13 @@
     'floating' => false,
 ], $__env))
 
-@php($live = $field->model !== null && \Rishadblack\WireBootstrap\Support\FieldState::componentId($__env) !== null
-    ? '$wire.$get('.\Illuminate\Support\Js::from($field->model).'); '
-    : '')
+@php($bound = \Rishadblack\WireBootstrap\Support\FieldState::componentId($__env) !== null ? $field->model : null)
 
 <x-wire-bootstrap::field :field="$field" :wrapper-class="$wrapperClass">
-    {{-- The browser sets the value after this element starts, and a change made by the server fires no input event. --}}
-    <div @if ($showValue) x-data="{ value: '' }" x-effect="{{ $live }}$nextTick(() => value = $refs.range.value)" @endif>
+    <div @if ($showValue) x-data="wbRange" data-wb-config="{{ json_encode(['model' => $bound]) }}" @endif>
         <input
             type="range"
-            @if ($showValue) x-ref="range" x-on:input="value = $refs.range.value" @endif
+            @if ($showValue) x-ref="range" x-on:input="read()" @endif
             @if ($field->id) id="{{ $field->id }}" @endif
             @if ($field->name) name="{{ $field->name }}" @endif
             @if ($min !== null) min="{{ $min }}" @endif

@@ -137,7 +137,7 @@ it('renders a thumb with an image over its icon fallback', function () {
         ->toContain('role="img"')
         ->toContain('aria-label="Box"')
         ->toContain('<i class="ti ti-box"></i>')
-        ->toContain('<img src="/img/box.png" alt="" loading="lazy" onerror="this.remove()">');
+        ->toContain('<img src="/img/box.png" alt="" loading="lazy">');
 });
 
 it('hides a thumb without alt text from screen readers and draws no image without src', function () {

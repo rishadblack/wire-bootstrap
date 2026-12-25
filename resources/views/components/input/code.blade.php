@@ -40,7 +40,7 @@
 @php($disabled = \Rishadblack\WireBootstrap\Support\FieldState::boolean($disabled))
 @php($autofocus = \Rishadblack\WireBootstrap\Support\FieldState::boolean($autofocus))
 @php($baseId = $field->id ?? 'wb-code-'.substr(md5(implode(',', $lengths).$field->label), 0, 6))
-@php($describedBy = trim(($field->invalid ? $baseId.'-error ' : '').($field->help ? $baseId.'-help' : '')))
+@php($describedBy = $field->describedBy ?? trim(($field->invalid ? $baseId.'-error ' : '').($field->help ? $baseId.'-help' : '')))
 @php($groupLabel = $field->label ?? __('wire-bootstrap::wire-bootstrap.code_label'))
 
 <div @class(['wb-field', 'wb-code-field', $wrapperClass])>
@@ -56,7 +56,7 @@
         dir="ltr"
         @if ($field->label) aria-labelledby="{{ $baseId }}-label" @else aria-label="{{ $groupLabel }}" @endif
         @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-        {{ $attributes->class([
+        {{ $attributes->except('aria-describedby')->class([
             'wb-code',
             'wb-code-sm' => $field->size === 'sm',
             'wb-code-lg' => $field->size === 'lg',

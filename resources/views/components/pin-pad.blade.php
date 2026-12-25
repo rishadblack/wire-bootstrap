@@ -39,7 +39,7 @@
 @php($disabled = \Rishadblack\WireBootstrap\Support\FieldState::boolean($disabled))
 @php($globalKeys = \Rishadblack\WireBootstrap\Support\FieldState::boolean($globalKeys))
 @php($baseId = $field->id ?? 'wb-pin-'.$min.'-'.$max)
-@php($describedBy = trim(($field->invalid ? $baseId.'-error ' : '').($field->help ? $baseId.'-help' : '')))
+@php($describedBy = $field->describedBy ?? trim(($field->invalid ? $baseId.'-error ' : '').($field->help ? $baseId.'-help' : '')))
 
 <div @class(['wb-field', 'wb-pin-field', $wrapperClass])>
     <div
@@ -62,7 +62,7 @@
         @if ($disabled) aria-disabled="true" @endif
         x-bind:aria-busy="busyState()"
         @if ($globalKeys) x-on:keydown.window="keydown($event)" @else x-on:keydown="keydown($event)" @endif
-        {{ $attributes->class([
+        {{ $attributes->except('aria-describedby')->class([
             'wb-pin-pad',
             'wb-pin-pad-sm' => $field->size === 'sm',
             'wb-pin-pad-lg' => $field->size === 'lg',

@@ -39,7 +39,9 @@
             @if ($field->name) name="{{ $field->name }}" @endif
             @if ($field->placeholder !== null) placeholder="{{ $field->placeholder }}" @endif
             @if ($field->required) aria-required="true" @endif
-            {{ $attributes->class([
+            @if ($field->invalid) aria-invalid="true" @endif
+            @if ($field->describedBy) aria-describedby="{{ $field->describedBy }}" @endif
+            {{ $attributes->except('aria-describedby')->class([
                 'form-control',
                 'form-control-sm' => $field->size === 'sm',
                 'form-control-lg' => $field->size === 'lg',
@@ -54,11 +56,11 @@
             </button>
         @endif
         @if ($field->invalid)
-            <div class="invalid-feedback">{{ $field->error }}</div>
+            <div class="invalid-feedback" @if ($field->errorId) id="{{ $field->errorId }}" @endif>{{ $field->error }}</div>
         @endif
     </div>
 
     @if ($field->help)
-        <div class="form-text">{{ $field->help }}</div>
+        <div class="form-text" @if ($field->helpId) id="{{ $field->helpId }}" @endif>{{ $field->help }}</div>
     @endif
 </div>

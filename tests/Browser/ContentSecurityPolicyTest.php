@@ -54,3 +54,12 @@ it('works under a policy without unsafe-eval and unsafe-inline', function () {
             JS, 'blocked')
         ->assertScript(VIOLATIONS, 1);
 });
+
+it('runs the remaining fields under the same policy', function () {
+    visit('/csp/fields')
+        ->assertScript("document.querySelector('output')?.textContent", '80')
+        ->click('Shrink')
+        ->assertScript("document.querySelector('output').textContent", '20')
+        ->assertNoJavaScriptErrors()
+        ->assertScript(VIOLATIONS, 0);
+});

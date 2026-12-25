@@ -33,7 +33,7 @@
 
 <div @class(['wb-field', $wrapperClass])>
     @if ($field->label)
-        <label class="form-label" @if ($field->id) for="{{ $field->id }}" @endif>{{ $field->label }}@if ($field->requiredMarker) <span class="text-danger">{{ $field->requiredMarker }}</span>@elseif ($field->optionalMarker) <span class="text-muted">{{ $field->optionalMarker }}</span>@endif</label>
+        <label class="form-label" @if ($field->id) id="{{ $field->id }}-label" for="{{ $field->id }}" @endif>{{ $field->label }}@if ($field->requiredMarker) <span class="text-danger">{{ $field->requiredMarker }}</span>@elseif ($field->optionalMarker) <span class="text-muted">{{ $field->optionalMarker }}</span>@endif</label>
     @endif
 
     {{-- Livewire updates this element, not what is inside wire:ignore; wbEditor follows its changes. --}}
@@ -47,6 +47,8 @@
             'formats' => \Rishadblack\WireBootstrap\Support\EditorOptions::formats($toolbar, $formats),
             'readOnly' => \Rishadblack\WireBootstrap\Support\FieldState::boolean($readOnly),
         ]) }}"
+        data-wb-describedby="{{ $field->describedBy }}"
+        @if ($field->label && $field->id) data-wb-labelledby="{{ $field->id }}-label" @endif
     >
     <div wire:ignore>
         <input
@@ -55,7 +57,7 @@
             @if ($field->id) id="{{ $field->id }}" @endif
             @if ($field->name) name="{{ $field->name }}" @endif
             @if ($field->required) aria-required="true" @endif
-            {{ $attributes }}
+            {{ $attributes->except('aria-describedby') }}
         />
         <div x-ref="editor" class="d-none bg-body" style="min-height: {{ $height }};"></div>
         <textarea
@@ -69,9 +71,9 @@
     </div>
 
     @if ($field->invalid)
-        <div class="invalid-feedback d-block">{{ $field->error }}</div>
+        <div class="invalid-feedback d-block" @if ($field->errorId) id="{{ $field->errorId }}" @endif>{{ $field->error }}</div>
     @endif
     @if ($field->help)
-        <div class="form-text">{{ $field->help }}</div>
+        <div class="form-text" @if ($field->helpId) id="{{ $field->helpId }}" @endif>{{ $field->help }}</div>
     @endif
 </div>

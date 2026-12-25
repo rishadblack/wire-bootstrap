@@ -5,6 +5,46 @@ All notable changes to `rishadblack/wire-bootstrap` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.0 - Unreleased
+
+See "Upgrading from 1.x" in the [readme](readme.md#upgrading-from-1x).
+
+### Changed
+
+- **Requires PHP 8.4, Laravel 13 and Livewire 4.4.** `livewire/blaze` is now a dependency.
+- flatpickr and Quill are loaded when a page has a field that needs them. A page without them downloads 30 KB of
+  JavaScript instead of 99 KB (gzipped, including Bootstrap). `window.flatpickr` and `window.Quill` are no longer set.
+- `input.date` gives `wire:model` an ISO value; see `date.wire_format`.
+- `input.editor` keeps only the formats its toolbar offers, and no longer embeds dropped image files.
+- Field ids contain the Livewire component's id, so two components on a page no longer share them.
+- The installer keeps its styles in a managed `_wire-bootstrap.scss`, no longer touches files it did not create
+  without `--force`, and exits with an error when a step fails.
+
+### Added
+
+- `wire-format` on `input.date`, `formats` on `input.editor`, `--dry-run` on the installer.
+- The installer handles TypeScript Vite configs, `app.ts`, pnpm, yarn, bun and Sass 2.
+- Submit buttons show their spinner without `loading`.
+- Errors and help texts are connected to their fields for screen readers. Tabs have arrow keys, the password button
+  is reachable by keyboard, and the theme toggle follows the system when set to auto.
+- The components work with `livewire.csp_safe` and a strict Content Security Policy.
+- Browser tests, and a CI lane for the lowest supported dependencies.
+
+### Fixed
+
+- `input.date`: limits that change between renders had no effect, time-only limits were ignored, and the time of
+  `min-date` and `max-date` was dropped.
+- Radio and checkbox groups showed the wrong option checked when the option list changed.
+- `input.range` with `show-value` showed 50 instead of the bound value and ignored changes made by the server.
+- `button`: the spinner did not show for a bound `:wire:click` or for `wire:click` with modifiers.
+- `input.select-search`: a bound placeholder was escaped twice.
+- Published views had no effect on `<x-wb::…>` tags.
+- Components did not start when the script loaded after Livewire.
+
+### Removed
+
+- The `docs` folder, which described the first version's design.
+
 ## 1.4.3 - 2026-12-25
 
 ### Fixed

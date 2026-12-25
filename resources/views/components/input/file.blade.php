@@ -26,12 +26,12 @@
 ], $__env))
 
 <x-wire-bootstrap::field :field="$field" :wrapper-class="$wrapperClass" :feedback-block="true">
-    <div x-data="{ uploading: false, progress: 0 }"
-        x-on:livewire-upload-start="uploading = true; progress = 0"
-        x-on:livewire-upload-finish="uploading = false; progress = 0"
-        x-on:livewire-upload-cancel="uploading = false; progress = 0"
-        x-on:livewire-upload-error="uploading = false"
-        x-on:livewire-upload-progress="progress = $event.detail.progress">
+    <div x-data="wbUpload"
+        x-on:livewire-upload-start="start()"
+        x-on:livewire-upload-finish="stop()"
+        x-on:livewire-upload-cancel="stop()"
+        x-on:livewire-upload-error="stop()"
+        x-on:livewire-upload-progress="advance($event)">
         <input
             type="file"
             @if ($field->id) id="{{ $field->id }}" @endif
@@ -49,7 +49,7 @@
             ]) }}
         />
         <div class="progress mt-2" x-show="uploading" x-cloak style="height: 0.5rem;">
-            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" x-bind:style="`width: ${progress}%`" x-bind:aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100"></div>
+            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" x-bind:style="width()" x-bind:aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
     </div>
 </x-wire-bootstrap::field>

@@ -597,6 +597,10 @@ const register = () => {
                 this.$refs.fallback.readOnly = Boolean(readOnly);
                 this.$refs.fallback.classList.toggle('is-invalid', this.$root.classList.contains('is-invalid'));
                 describeControl(this.$root, quill?.root ?? this.$refs.fallback);
+
+                if (this.$root.dataset.wbLabelledby) {
+                    (quill?.root ?? this.$refs.fallback).setAttribute('aria-labelledby', this.$root.dataset.wbLabelledby);
+                }
             },
 
             mount(Quill) {
@@ -735,6 +739,52 @@ const register = () => {
             },
         };
     });
+
+    /**
+     * The number next to a range field. The browser sets the input after this
+     * component starts, and a change made by the server fires no input event.
+     */
+    window.Alpine.data('wbRange', () => ({
+        value: '',
+
+        init() {
+            const { model } = readConfig(this.$root);
+
+            this.$nextTick(() => this.read());
+
+            if (model) {
+                this.$wire.$watch(model, () => this.$nextTick(() => this.read()));
+            }
+        },
+
+        read() {
+            this.value = this.$refs.range.value;
+        },
+    }));
+
+    /** Progress of a Livewire upload, from the events Livewire dispatches on the file input. */
+    window.Alpine.data('wbUpload', () => ({
+        uploading: false,
+        progress: 0,
+
+        start() {
+            this.uploading = true;
+            this.progress = 0;
+        },
+
+        advance(event) {
+            this.progress = event.detail.progress;
+        },
+
+        stop() {
+            this.uploading = false;
+            this.progress = 0;
+        },
+
+        width() {
+            return { width: `${this.progress}%` };
+        },
+    }));
 
     /**
      * Tabs. Pure Alpine state driving Bootstrap's nav-tabs markup; optionally

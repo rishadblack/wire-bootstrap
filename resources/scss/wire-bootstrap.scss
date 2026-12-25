@@ -406,8 +406,8 @@ span.flatpickr-weekday {
 }
 
 // Thumbnail and avatar (thumb, avatar) ----------------------------------------
-// The image covers the fallback (initials, icon or slot); a broken image removes
-// itself, so the fallback shows. Size from --wb-thumb-size (sm, md, lg or px).
+// The image covers the fallback (initials, icon or slot); wire-bootstrap.js removes
+// a broken image, so the fallback shows. Size from --wb-thumb-size (sm, md, lg or px).
 .wb-thumb {
     --wb-thumb-size: 4rem;
     position: relative;
@@ -455,4 +455,14 @@ span.flatpickr-weekday {
     font-size: calc(var(--wb-thumb-size) * 0.36);
     font-weight: 600;
     letter-spacing: 0.02em;
+}
+
+// Submit button (button) -------------------------------------------------------
+// Livewire sets data-loading on the button that submitted the form.
+.btn[data-loading] > .wb-submit-idle {
+    display: none !important;
+}
+
+.btn[data-loading] > .wb-submit-loading {
+    display: inline !important;
 }

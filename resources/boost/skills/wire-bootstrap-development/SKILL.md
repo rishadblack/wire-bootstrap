@@ -10,12 +10,13 @@ the full reference; this skill is the working knowledge.
 
 ## Setup
 
-- New app: `php artisan wire-bootstrap:install` (idempotent; `--force` republishes, `--no-layout`,
-  `--no-npm`, `--skip-build`, `--no-blaze`). It manages `package.json`, `resources/scss/app.scss`,
-  `resources/js/wire-bootstrap-setup.js`, a marker block in `app.js`, `vite.config.js`, the Livewire
-  layout and the config.
+- New app: `php artisan wire-bootstrap:install` (safe to repeat; `--dry-run` shows the changes, `--force`
+  republishes with `.bak` copies, `--no-layout`, `--no-npm`, `--skip-build`). It manages `package.json`,
+  `resources/scss/_wire-bootstrap.scss`, `resources/js/wire-bootstrap-setup.js`, a marker block in `app.js` or
+  `app.ts`, the Vite config, the Livewire layout and the config. Put variable overrides in `app.scss`, above
+  `@import 'wire-bootstrap';`.
 - Existing Bootstrap app: import `vendor/rishadblack/wire-bootstrap/resources/js/wire-bootstrap.js` after
-  whatever sets `window.bootstrap`; set `window.flatpickr` if you use `input.date`.
+  whatever sets `window.bootstrap`, and install `flatpickr` and `quill` with npm; the script loads them on demand.
 - Run `npm run build` after installer or JS changes.
 
 ## Fields
@@ -30,7 +31,7 @@ the full reference; this skill is the working knowledge.
 <x-wb::input.file label="Photos" wire:model="photos" multiple accept="image/*" />
 ```
 
-- `wire:model` drives everything: `name`, a collision-free `id` (dots sanitized + hash suffix), and the
+- `wire:model` drives everything: `name`, an `id` unique to the Livewire component (pass `id` for a fixed one), and the
   validation error key (modifiers like `.live.debounce` are fine).
 - Common props: `label`, `name`, `id`, `placeholder` (`""` suppresses), `required`, `optional`, `help`,
   `size` (`sm`/`lg`), `floating`, `wrapper-class`, `prepend`/`append` (plain text auto-wraps in
@@ -40,12 +41,12 @@ the full reference; this skill is the working knowledge.
 - Options shapes: `['key' => 'Label']` or `[['value' => 1, 'name' => 'Label']]`; `<option>` slot wins.
   `multiple` on select drops the placeholder row and appends `[]` to the name.
 - `input.select-search`: put a wire-tomselect component in the slot and pass `name="bound_property"` so
-  the label/error chrome targets the right key; without a slot it falls back to a plain select.
+  the label/error chrome targets the right key (pass `id` too when the control is not wire-tomselect); without a slot it falls back to a plain select.
 
 ## Buttons, cards, tabs
 
 ```blade
-<x-wb::button type="submit" loading="save">Save</x-wb::button>
+<x-wb::button type="submit">Save</x-wb::button>
 <x-wb::button variant="danger" outline icon="bi bi-trash" wire:click="delete({{ $id }})">Delete</x-wb::button>
 
 <x-wb::card title="Users">
@@ -61,14 +62,16 @@ the full reference; this skill is the working knowledge.
 ```
 
 - A button with `loading`/`wire:click`/`wire:target` disables itself and shows a spinner during the
-  request. Inside `<form wire:submit>` use `type="submit"` with `loading="method"` — do not also add
-  `wire:click` (double fire).
+  request. Inside `<form wire:submit>` use `type="submit"`, which shows the spinner on its own — do not also
+  add `wire:click` (double fire).
 - Tabs are Alpine state; inside a wire-modals modal they reset to the default tab on reopen
   (`:reset-on-modal-open="false"` to keep).
 
 ## Dates
 
-Accepted date spellings everywhere (`min-date`, `enable-dates`, ...): `Y-m-d`, `d-M-Y`, `d-m-Y`,
+`wire:model` receives ISO: `2026-10-08`, with `time` `2026-10-08 14:30`, time only `14:30`, a range
+`2026-10-08 to 2026-10-12`. Change it with `wire-format` or `config('wire-bootstrap.date.wire_format')` (`null` = the
+display format). Accepted date spellings everywhere (`min-date`, `enable-dates`, ...): `Y-m-d`, `d-M-Y`, `d-m-Y`,
 `strtotime` input. `:enable-dates="['disable_all']"` disables all dates. Runtime update from PHP:
 `$this->dispatch('wire-bootstrap:date-options', model: 'joined_at', enable: ['2026-06-25'])`.
 Display format comes from `config('wire-bootstrap.date.display_format')` (flatpickr tokens).
@@ -81,7 +84,7 @@ Display format comes from `config('wire-bootstrap.date.display_format')` (flatpi
 
 Quill 2 (snow) behind `wire:ignore`; the HTML binds through a hidden input, so `wire:model` works
 unchanged. `toolbar` is `basic` (default), `full` or a Quill toolbar array; `read-only` and `height`
-available. Needs `window.Quill` (the installer sets it up). The value is user HTML — sanitize before
+available. Only formats the toolbar offers are kept; allow more with `formats="header,image"`. The value is user HTML — sanitize before
 echoing with `{!! !!}`. Without Quill the field degrades to a plain textarea.
 
 ## Codes and PINs
@@ -124,7 +127,7 @@ single inline script) prevents the theme flash and renders only when `theme.dark
   `<x-wire-bootstrap::field :field="$field">` around your control, control classes via
   `$attributes->class([...])` with `'is-invalid' => $field->invalid`.
 - No CDN references or pushed `<style>` blocks in views; style via SCSS overrides or published views.
-- With `livewire/blaze` installed the provider auto-opts the package views into the function compiler
+- The provider compiles the package views, and published copies, with `livewire/blaze`
   (`wire-bootstrap.blaze` config). Keep that in mind for published/overridden views too: fold nothing that
   reads `$errors` or other request state.
 
@@ -143,12 +146,13 @@ Browser checks: flatpickr instance lives on the input (`el._flatpickr`); set dat
 
 ## Troubleshooting
 
-- Date field is a plain input → `window.flatpickr` missing or package JS not imported; re-run the
-  installer and `npm run build`.
+- Date or editor field stays a plain input → package JS not imported, or `flatpickr`/`quill` not installed; the
+  console says which. Re-run the installer.
+- "undefined function" from a compiled view → `php artisan view:clear`.
 - Submit does nothing → form must use `wire:submit` + `type="submit"`; fields never block natively.
 - Error not showing on a custom control → pass `name="property"` to `input.select-search` (error key).
 - Sass `@import` deprecation noise → the installer's `vite.config.js` css block silences it.
 - Theme flashes → `theme.dark_mode` must be on so the layout renders the pre-paint snippet.
-- Code boxes or PIN keys unstyled → the app's `app.scss` must import the package `wire-bootstrap.scss`
-  theme layer (the installer stub does); keys do nothing → the package JS (`wbCode`/`wbPinPad`) is not
+- Code boxes or PIN keys unstyled → the app's stylesheet must import the package `wire-bootstrap.scss`
+  theme layer (the managed partial does); keys do nothing → the package JS (`wbCode`/`wbPinPad`) is not
   imported or not rebuilt.

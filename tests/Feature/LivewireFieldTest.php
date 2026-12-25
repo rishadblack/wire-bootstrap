@@ -88,7 +88,7 @@ it('gives checkboxes that share a property their own ids', function () {
 
 it('shows the bound value of a range and follows the server', function () {
     expect(nameForm('<x-wb::input.range wire:model="amount" show-value />')->html())
-        ->toContain('x-effect="$wire.$get(&#039;amount&#039;); $nextTick(() => value = $refs.range.value)"');
+        ->toContain('x-data="wbRange" data-wb-config="{&quot;model&quot;:&quot;amount&quot;}"');
 });
 
 it('lets a submit button show its loading text without naming the method', function () {

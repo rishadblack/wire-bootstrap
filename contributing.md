@@ -4,6 +4,17 @@ Contributions are welcome and will be fully credited.
 
 Contributions are accepted via Pull Requests on [Github](https://github.com/rishadblack/wire-bootstrap).
 
+## Running the checks
+
+```bash
+composer install && npm install
+composer check                             # style, static analysis, feature tests
+npm run build:test && composer test:browser
+```
+
+`WIRE_BOOTSTRAP_BLAZE=0` runs the feature tests without Blaze. Playwright is held at 1.65 because Pest's browser
+plugin cannot start 1.66.1.
+
 ## Pull Requests
 
 - **Add tests!** - Your patch won't be accepted if it doesn't have tests.

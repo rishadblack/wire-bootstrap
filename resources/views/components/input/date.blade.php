@@ -62,6 +62,7 @@
         @class(['wb-date', 'is-invalid' => $field->invalid])
         x-data="wbDatepicker"
         data-wb-config="{{ json_encode($picker + ['model' => $field->model]) }}"
+        data-wb-describedby="{{ $field->describedBy }}"
     >
     <div wire:ignore>
         <input
@@ -71,7 +72,7 @@
             @if ($field->name) name="{{ $field->name }}" @endif
             @if ($field->placeholder !== null) placeholder="{{ $field->placeholder }}" @endif
             @if ($field->required) aria-required="true" @endif
-            {{ $attributes->class([
+            {{ $attributes->except('aria-describedby')->class([
                 'form-control',
                 'form-control-sm' => $field->size === 'sm',
                 'form-control-lg' => $field->size === 'lg',
