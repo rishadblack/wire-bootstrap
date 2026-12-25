@@ -70,6 +70,10 @@ const applyTheme = (theme) => {
  * dateFormat, so server-normalised Y-m-d strings must become Date objects.
  */
 const toDate = (value) => {
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(value)) {
+        return new Date(value.replace(' ', 'T'));
+    }
+
     if (typeof value !== 'string' || ! /^\d{4}-\d{2}-\d{2}$/.test(value)) {
         return value;
     }
@@ -88,6 +92,7 @@ document.addEventListener('alpine:init', () => {
      */
     window.Alpine.data('wbDatepicker', (config) => ({
         picker: null,
+        reported: null,
 
         /**
          * The input sits behind wire:ignore, so Livewire never updates its is-invalid class. The wrapper
@@ -119,12 +124,6 @@ document.addEventListener('alpine:init', () => {
 
                 return;
             }
-            if (typeof window.flatpickr !== 'function') {
-                console.warn('[wire-bootstrap] flatpickr is not loaded; the date field falls back to a plain input.');
-
-                return;
-            }
-
             const options = { ...config.options };
 
             ['minDate', 'maxDate', 'defaultDate'].forEach((key) => {
@@ -146,6 +145,7 @@ document.addEventListener('alpine:init', () => {
             }
 
             options.onChange = () => {
+                this.reported = this.$refs.input.value;
                 this.$refs.input.dispatchEvent(new Event('input', { bubbles: true }));
                 this.$refs.input.dispatchEvent(new Event('change', { bubbles: true }));
             };
@@ -153,6 +153,13 @@ document.addEventListener('alpine:init', () => {
             this.picker = window.flatpickr(this.$refs.input, options);
 
             this.syncInvalid();
+
+            if (config.model && typeof this.$wire !== 'undefined') {
+                // wire:model writes the input's text only, and after this init() has run. Give the picker the
+                // same date, now and whenever the server changes it.
+                this.$nextTick(() => this.syncValue(this.$wire.$get(config.model)));
+                this.$wire.$watch(config.model, (value) => this.$nextTick(() => this.syncValue(value, true)));
+            }
 
             if (typeof this.$wire !== 'undefined') {
                 this.$wire.on('wire-bootstrap:date-options', (event) => {
@@ -164,6 +171,37 @@ document.addEventListener('alpine:init', () => {
 
                     this.updateDates(payload.enable ?? [], payload.disable ?? []);
                 });
+            }
+        },
+
+        /** Select the bound value in the picker without reporting it back as a change. */
+        syncValue(value, clearWhenEmpty = false) {
+            if (! this.picker) {
+                return;
+            }
+
+            if (value === null || value === undefined || value === '') {
+                this.reported = null;
+
+                if (clearWhenEmpty && this.picker.selectedDates.length > 0) {
+                    this.picker.clear(false);
+                }
+
+                return;
+            }
+
+            // The picker's own change coming back. Do not compare with the input: wire:model has already
+            // written the new text there.
+            if (String(value) === this.reported) {
+                return;
+            }
+
+            this.reported = null;
+            this.picker.setDate(toDate(value), false);
+
+            // A saved date outside the allowed range cannot be selected; keep showing it.
+            if (this.picker.selectedDates.length === 0) {
+                (this.picker.altInput ?? this.picker.input).value = String(value);
             }
         },
 
@@ -179,16 +217,21 @@ document.addEventListener('alpine:init', () => {
                 this.picker.set('disable', disable.length > 0 ? disable.map(toDate) : []);
                 this.picker.set('enable', enable.map(toDate));
             } else {
-                this.picker.set('enable', []);
+                // An empty "enable" list means "nothing is allowed" to flatpickr, so remove the rule itself.
+                this.picker.config._enable = undefined;
                 this.picker.set('disable', disable.length > 0 ? disable.map(toDate) : [() => true]);
             }
 
             this.picker.redraw();
-            this.picker.clear();
+
+            if (! this.picker.selectedDates.every((date) => this.picker.isEnabled(date))) {
+                this.picker.clear();
+            }
         },
 
         destroy() {
             this.picker?.destroy();
+            this.picker = null;
         },
     }));
 
@@ -204,22 +247,31 @@ document.addEventListener('alpine:init', () => {
      */
     window.Alpine.data('wbEditor', (config) => {
         let quill = null;
+        let removeEditor = null;
 
         return {
             init() {
                 if (typeof window.Quill !== 'function') {
                     console.warn('[wire-bootstrap] Quill is not loaded; the editor field falls back to a plain textarea.');
                     this.$refs.fallback?.classList.remove('d-none');
-                    this.whenLoaded((html) => {
+                    const showPlain = (html) => {
                         if (this.$refs.fallback) {
                             this.$refs.fallback.value = html;
                         }
-                    });
+                    };
+
+                    this.whenLoaded(showPlain);
+                    this.watchModel(showPlain);
 
                     return;
                 }
 
-                this.$refs.editor.classList.remove('d-none');
+                // Quill has no destroy(): keep an untouched copy of its element to put back. A page restored by
+                // wire:navigate would otherwise show the old toolbar next to a new one.
+                const host = this.$refs.editor;
+                const pristine = host.cloneNode(false);
+
+                host.classList.remove('d-none');
                 registerEditorFormats(window.Quill);
 
                 const tableButtons = toolbarNames(config.toolbar).filter((name) => name in EDITOR_TABLE_BUTTONS);
@@ -240,6 +292,11 @@ document.addEventListener('alpine:init', () => {
 
                 const toolbarElement = quill.getModule('toolbar')?.container;
 
+                removeEditor = () => {
+                    toolbarElement?.remove();
+                    host.replaceWith(pristine);
+                };
+
                 tableButtons.forEach((name) => {
                     toolbarElement?.querySelectorAll(`button.ql-${name}`).forEach((button) => {
                         button.textContent = EDITOR_TABLE_BUTTONS[name].label;
@@ -255,12 +312,28 @@ document.addEventListener('alpine:init', () => {
                     }
                 });
 
+                this.watchModel((html) => {
+                    if (! quill || html === this.shown) {
+                        return;
+                    }
+
+                    this.shown = html;
+                    this.$refs.input.value = html;
+
+                    if (html === '') {
+                        quill.setText('', 'silent');
+                    } else {
+                        quill.clipboard.dangerouslyPasteHTML(html, 'silent');
+                    }
+                });
+
                 quill.on('text-change', (delta, oldDelta, source) => {
                     if (source !== 'user') {
                         return;
                     }
 
                     this.$refs.input.value = quill.getLength() <= 1 ? '' : quill.root.innerHTML;
+                    this.shown = this.$refs.input.value;
                     this.$refs.input.dispatchEvent(new Event('input', { bubbles: true }));
                 });
             },
@@ -276,6 +349,7 @@ document.addEventListener('alpine:init', () => {
                 const bound = model && typeof this.$wire !== 'undefined' ? this.$wire.$get(model) : undefined;
 
                 if (typeof bound === 'string') {
+                    this.shown = bound;
                     this.$refs.input.value = bound;
                     show(bound);
 
@@ -283,6 +357,18 @@ document.addEventListener('alpine:init', () => {
                 }
 
                 this.$nextTick(() => show(this.$refs.input.value ?? ''));
+            },
+
+            /** The value the editor shows: the last one loaded or typed. */
+            shown: '',
+
+            /** Follow later changes the server makes to the bound property. */
+            watchModel(show) {
+                const model = this.modelName();
+
+                if (model && typeof this.$wire !== 'undefined') {
+                    this.$wire.$watch(model, (value) => show(typeof value === 'string' ? value : ''));
+                }
             },
 
             /** The property named by the hidden input's wire:model (with any modifiers). */
@@ -296,6 +382,8 @@ document.addEventListener('alpine:init', () => {
 
             destroy() {
                 quill = null;
+                removeEditor?.();
+                removeEditor = null;
             },
         };
     });

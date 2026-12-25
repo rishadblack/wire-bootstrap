@@ -343,14 +343,3 @@ component with validation rules:
 6. Theme toggle flips `data-bs-theme` and survives reload.
 7. Tabs switch; when the playground's wire-modals modal reopens, tabs inside reset to the default.
 8. `assertNoJavaScriptErrors` on every scenario.
-
-## Later: Sylloo adoption (separate task, after 1.0.0; summarised for the future migration prompt)
-
-- The ERP keeps `x-theme::input.*` names: each Theme input view becomes a thin wrapper rendering the
-  wire-bootstrap component with ERP defaults (`lang()` labels, sizes). Zero edits in consumer blades —
-  the same alias strategy as `WithDynamicComponent` in the wire-modals migration.
-- `item-input/*`, `media`, `level`, menus and layouts stay ERP-owned.
-- The installer is **not** run against Sylloo (Vuexy owns its asset pipeline); only the component library is
-  adopted there. The installer is for new projects (desktop-pos, future apps, this sandbox).
-- Button variant files collapse onto `<x-wb::button variant="danger">` wrappers; `waves-effect` is added by
-  the ERP wrapper, not the package.

@@ -1,5 +1,8 @@
 <?php
 
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
+
 it('renders the date field with flatpickr mount data behind wire:ignore', function () {
     $html = $this->render('<x-wire-bootstrap::input.date label="Joined" wire:model="joined_at" :enable-dates="[\'25-Jun-2026\']" />');
 
@@ -18,8 +21,8 @@ it('keys the date field wrapper by the derived id', function () {
 });
 
 it('shows a date field error outside wire:ignore and marks the wrapper invalid', function () {
-    $errors = new \Illuminate\Support\ViewErrorBag;
-    $errors->put('default', new \Illuminate\Support\MessageBag(['due_date' => ['Pick another day.']]));
+    $errors = new ViewErrorBag;
+    $errors->put('default', new MessageBag(['due_date' => ['Pick another day.']]));
     view()->share('errors', $errors);
 
     $html = $this->render('<x-wire-bootstrap::input.date label="Due date" wire:model="due_date" />');
@@ -30,8 +33,8 @@ it('shows a date field error outside wire:ignore and marks the wrapper invalid',
 });
 
 it('leaves a valid date field and other fields without the forced feedback', function () {
-    $errors = new \Illuminate\Support\ViewErrorBag;
-    $errors->put('default', new \Illuminate\Support\MessageBag(['name' => ['Required.']]));
+    $errors = new ViewErrorBag;
+    $errors->put('default', new MessageBag(['name' => ['Required.']]));
     view()->share('errors', $errors);
 
     $date = $this->render('<x-wire-bootstrap::input.date wire:model="due_date" />');

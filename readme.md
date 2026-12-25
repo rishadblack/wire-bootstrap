@@ -57,7 +57,7 @@ That is the whole setup for a fresh Laravel + Livewire app. Flags:
 | `--skip-build` | do not run `npm run build` at the end |
 | `--no-layout` | do not publish the app layout |
 | `--no-blaze` | do not `composer require livewire/blaze` |
-| `--force` | overwrite files a previous run published |
+| `--force` | overwrite files a previous run published (each one is kept as `.bak`) |
 
 The command is idempotent: a second run changes nothing, and files it cannot safely edit are left
 untouched with the manual snippet printed instead.

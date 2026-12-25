@@ -213,3 +213,46 @@ it('reports invalid package.json as a manual step without failing', function () 
     expect($report['manual'])->toHaveKey('package.json')
         ->and(readApp($base, 'package.json'))->toBe('{not json');
 });
+
+it('keeps empty objects, indentation and non-ascii text in package.json', function () {
+    $base = makeApp(['package.json' => "{\n  \"name\": \"café\",\n  \"scripts\": {},\n  \"overrides\": {}\n}\n"]);
+
+    installInto($base);
+
+    expect(readApp($base, 'package.json'))->toContain("\n  \"name\": \"café\"")
+        ->toContain('"scripts": {}')
+        ->toContain('"overrides": {}')
+        ->toContain("\n    \"bootstrap\": ");
+});
+
+it('does not add a package that the other dependency section already lists', function () {
+    $base = makeApp(['package.json' => json_encode([
+        'dependencies' => ['sass' => '^1.90'],
+        'devDependencies' => ['bootstrap' => '^5.3'],
+    ])]);
+
+    installInto($base);
+
+    $package = json_decode(readApp($base, 'package.json'), true);
+
+    expect($package['dependencies'])->not->toHaveKey('bootstrap')
+        ->and($package['devDependencies'])->toBe(['bootstrap' => '^5.3']);
+});
+
+it('adds tom-select only when wire-tomselect is installed', function (bool $installed) {
+    $base = makeApp();
+
+    installInto($base, ['withTomselect' => $installed]);
+
+    expect(isset(json_decode(readApp($base, 'package.json'), true)['dependencies']['tom-select']))->toBe($installed);
+})->with([true, false]);
+
+it('keeps the previous version of every file it is forced to replace', function () {
+    $base = makeApp(['resources/scss/app.scss' => 'mine 1']);
+
+    installInto($base, ['force' => true]);
+    installInto($base, ['force' => true]);
+
+    expect(readApp($base, 'resources/scss/app.scss.bak'))->toBe('mine 1')
+        ->and(readApp($base, 'resources/scss/app.scss.bak2'))->toContain("@import 'bootstrap/scss/bootstrap';");
+});

@@ -5,6 +5,26 @@ All notable changes to `rishadblack/wire-bootstrap` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.4.3 - Unreleased
+
+### Fixed
+
+- `input.editor`: content the server sets after the first render was not shown, and the next keystroke wrote the old
+  text back over it. The editor now follows the bound property, also when it is emptied.
+- `input.editor`: going back to a page with `wire:navigate` showed a second toolbar.
+- `input.date`: the calendar did not know the bound date. It now opens on it and follows changes made by the server.
+  A `Y-m-d` value is shown in the display format, and a saved date outside the allowed range stays visible.
+- `input.date`: a `wire-bootstrap:date-options` event with only `disable` disabled every date. A date that is still
+  allowed is no longer cleared, and the event no longer fails after the field was removed from the page.
+- `wire-bootstrap:install`: empty objects in `package.json` became lists, which npm rejects. Indentation and non-ASCII
+  text are kept, and a package listed in either dependency section is not added again.
+- `wire-bootstrap:install`: `tom-select` is added to `package.json` when wire-tomselect is installed.
+- `wire-bootstrap:install --force` keeps your previous file as `.bak`.
+
+### Removed
+
+- Internal build notes. Tests and docs are no longer part of the Composer package.
+
 ## 1.4.2 - 2026-12-18
 
 ### Fixed

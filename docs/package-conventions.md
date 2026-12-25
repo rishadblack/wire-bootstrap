@@ -27,7 +27,7 @@ copy its file shapes, not wire-tomselect's, where the two differ.
   `"livewire/blaze": "Compiles the wire-bootstrap components to plain PHP functions (auto-detected)"`.
   If Blaze's lanes are narrower than the CI matrix, gate its tests with
   `class_exists` skips so the older lanes stay green.
-- Description from the pitch in `INSTRUCTIONS.md`.
+- Description from the pitch at the top of `readme.md`.
 
 ## Deltas and additions
 

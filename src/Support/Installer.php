@@ -26,6 +26,11 @@ class Installer
         'quill' => '^2.0.3',
     ];
 
+    /** @var array<string, string> Added when wire-tomselect is installed. */
+    public const NPM_TOMSELECT = [
+        'tom-select' => '^2.4.3',
+    ];
+
     /** @var array<string, string> */
     public const NPM_DEV_DEPENDENCIES = [
         'sass' => '^1.77.0',
@@ -57,7 +62,7 @@ class Installer
         $withTomselect = (bool) ($options['withTomselect'] ?? false);
         $withModals = (bool) ($options['withModals'] ?? false);
 
-        $this->mergeNodePackages();
+        $this->mergeNodePackages($withTomselect);
         $this->writeScssEntry($force, $withTomselect, $withModals);
         $this->writeSetupScript($withTomselect, $withModals);
         $this->ensureAppJsImport();
@@ -72,15 +77,16 @@ class Installer
         return $this->report;
     }
 
-    protected function mergeNodePackages(): void
+    protected function mergeNodePackages(bool $withTomselect): void
     {
         $path = $this->path('package.json');
+        $dependencies = self::NPM_DEPENDENCIES + ($withTomselect ? self::NPM_TOMSELECT : []);
 
         try {
-            $changed = (new NodePackages($this->files))->merge($path, self::NPM_DEPENDENCIES, self::NPM_DEV_DEPENDENCIES);
+            $changed = (new NodePackages($this->files))->merge($path, $dependencies, self::NPM_DEV_DEPENDENCIES);
         } catch (RuntimeException $exception) {
             $this->report['manual']['package.json'] = $exception->getMessage()
-                .' Add these yourself: '.json_encode(['dependencies' => self::NPM_DEPENDENCIES, 'devDependencies' => self::NPM_DEV_DEPENDENCIES]);
+                .' Add these yourself: '.json_encode(['dependencies' => $dependencies, 'devDependencies' => self::NPM_DEV_DEPENDENCIES]);
 
             return;
         }
@@ -98,6 +104,8 @@ class Installer
 
             return;
         }
+
+        $this->backup($target);
 
         $styles = [];
 
@@ -256,6 +264,8 @@ class Installer
             return;
         }
 
+        $this->backup($target);
+
         $this->writeStub('layouts-app.blade.php', $target, [
             '__WB_HOST_LINE__' => $withModals ? "\n    <livewire:wire-modals.host />\n" : '',
         ]);
@@ -273,9 +283,30 @@ class Installer
             return;
         }
 
+        $this->backup($target);
+
         $this->files->ensureDirectoryExists(dirname($target));
         $this->files->copy(__DIR__.'/../../config/wire-bootstrap.php', $target);
         $this->report['written'][] = 'config/wire-bootstrap.php';
+    }
+
+    /**
+     * Keep a copy of a file that --force is about to replace. Earlier copies are never overwritten.
+     */
+    protected function backup(string $target): void
+    {
+        if (! $this->files->exists($target)) {
+            return;
+        }
+
+        $copy = $target.'.bak';
+
+        for ($number = 2; $this->files->exists($copy); $number++) {
+            $copy = $target.'.bak'.$number;
+        }
+
+        $this->files->copy($target, $copy);
+        $this->report['written'][] = ltrim(str_replace($this->basePath, '', $copy), '/\\').' (your previous version)';
     }
 
     /**
