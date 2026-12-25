@@ -51,7 +51,7 @@ it('shows the validation error and marks the input invalid', function () {
     $html = $this->render('<x-wire-bootstrap::input.text label="Email" wire:model="email" />');
 
     expect($html)->toContain('is-invalid')
-        ->toContain('<div class="invalid-feedback">The email field is required.</div>');
+        ->toContain('<div id="email-error" class="invalid-feedback">The email field is required.</div>');
 });
 
 it('matches errors for wire:model with modifiers', function () {
@@ -109,7 +109,7 @@ it('passes markup prepend slots through unwrapped', function () {
 it('renders help text under the field', function () {
     $html = $this->render('<x-wire-bootstrap::input.text wire:model="name" help="We never share it." />');
 
-    expect($html)->toContain('<div class="form-text">We never share it.</div>');
+    expect($html)->toContain('<div class="form-text" id="name-help">We never share it.</div>');
 });
 
 it('renders a datalist when given', function () {

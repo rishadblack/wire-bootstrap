@@ -5,12 +5,17 @@ namespace Rishadblack\WireBootstrap;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\Factory;
+use Illuminate\View\FileViewFinder;
 use Livewire\Blaze\Blaze;
 use Rishadblack\WireBootstrap\Console\InstallCommand;
+use Rishadblack\WireBootstrap\Support\FieldDefaults;
 use Rishadblack\WireBootstrap\Support\Installer;
 
 class WireBootstrapServiceProvider extends ServiceProvider
 {
+    protected const FOLDABLE = ['alert', 'badge', 'card', 'empty-state'];
+
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/wire-bootstrap.php', 'wire-bootstrap');
@@ -22,6 +27,8 @@ class WireBootstrapServiceProvider extends ServiceProvider
                 $app->basePath(),
             ),
         );
+
+        $this->app->scoped(FieldDefaults::class);
     }
 
     public function boot(): void
@@ -37,6 +44,15 @@ class WireBootstrapServiceProvider extends ServiceProvider
 
         if (is_string($alias) && $alias !== '' && $alias !== 'wire-bootstrap') {
             Blade::anonymousComponentPath($components, $alias);
+
+            // Blade finds published views through the view namespace, so the alias gets the same one.
+            $this->callAfterResolving('view', function (Factory $view) use ($alias): void {
+                $finder = $view->getFinder();
+
+                if ($finder instanceof FileViewFinder) {
+                    $view->addNamespace($alias, $finder->getHints()['wire-bootstrap'] ?? []);
+                }
+            });
         }
 
         $this->registerBlaze($components);
@@ -59,20 +75,27 @@ class WireBootstrapServiceProvider extends ServiceProvider
     }
 
     /**
-     * Opt the package views into livewire/blaze's function compiler when the
-     * package is installed. Folding and memoization stay off: every field
-     * reads request state ($errors), which Blaze must never fold.
+     * Compile the package views, and published copies of them, with livewire/blaze.
+     *
+     * Only FOLDABLE views are rendered at compile time: they depend on nothing but their own tag. Every other view
+     * reads errors, config, the locale or the Livewire component. Published copies are never folded, because an
+     * application may put anything in them.
      */
     protected function registerBlaze(string $componentsPath): void
     {
-        if (! config('wire-bootstrap.blaze', true)) {
+        if (! config('wire-bootstrap.blaze', true) || ! $this->app->bound('blaze')) {
             return;
         }
 
-        if (! class_exists(Blaze::class) || ! $this->app->bound('blaze')) {
-            return;
+        $blaze = Blaze::optimize()->in($componentsPath);
+
+        foreach (self::FOLDABLE as $view) {
+            $blaze->in($componentsPath.'/'.$view.'.blade.php', fold: true);
         }
 
-        Blaze::optimize()->in($componentsPath);
+        // Blaze skips a path that does not exist, so views published later need no restart.
+        foreach ((array) config('view.paths') as $path) {
+            $blaze->in($path.'/vendor/wire-bootstrap/components');
+        }
     }
 }

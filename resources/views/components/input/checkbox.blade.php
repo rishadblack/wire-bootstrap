@@ -18,6 +18,7 @@
     'label' => $label,
     'name' => $name,
     'id' => $id,
+    'option' => $value,
     'placeholder' => '',
     'required' => $required,
     'optional' => $optional,
@@ -33,15 +34,17 @@
         @if ($field->name) name="{{ $field->name }}" @endif
         @if ($value !== null) value="{{ $value }}" @endif
         @if ($field->required) aria-required="true" @endif
-        {{ $attributes->class(['form-check-input', 'is-invalid' => $field->invalid]) }}
+        @if ($field->invalid) aria-invalid="true" @endif
+        @if ($field->describedBy) aria-describedby="{{ $field->describedBy }}" @endif
+        {{ $attributes->except('aria-describedby')->class(['form-check-input', 'is-invalid' => $field->invalid]) }}
     />
     @if ($field->label)
-        <label class="form-check-label" for="{{ $field->id }}">{{ $field->label }}@if ($field->requiredMarker) <span class="text-danger">{{ $field->requiredMarker }}</span>@elseif ($field->optionalMarker) <span class="text-muted">{{ $field->optionalMarker }}</span>@endif</label>
+        <label class="form-check-label"@if ($field->id) for="{{ $field->id }}"@endif>{{ $field->label }}@if ($field->requiredMarker) <span class="text-danger">{{ $field->requiredMarker }}</span>@elseif ($field->optionalMarker) <span class="text-muted">{{ $field->optionalMarker }}</span>@endif</label>
     @endif
     @if ($field->invalid)
-        <div class="invalid-feedback">{{ $field->error }}</div>
+        <div id="{{ $field->errorId }}" class="invalid-feedback">{{ $field->error }}</div>
     @endif
     @if ($field->help)
-        <div class="form-text">{{ $field->help }}</div>
+        <div class="form-text"@if ($field->helpId) id="{{ $field->helpId }}"@endif>{{ $field->help }}</div>
     @endif
 </div>

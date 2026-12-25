@@ -11,7 +11,7 @@
 
 <div @class(['wb-field', $wrapperClass])>
     @if ($field->label && ! $field->floating)
-        <label class="form-label" for="{{ $field->id }}">{{ $field->label }}@if ($field->requiredMarker) <span class="text-danger">{{ $field->requiredMarker }}</span>@elseif ($field->optionalMarker) <span class="text-muted">{{ $field->optionalMarker }}</span>@endif</label>
+        <label class="form-label"@if ($field->id) for="{{ $field->id }}"@endif>{{ $field->label }}@if ($field->requiredMarker) <span class="text-danger">{{ $field->requiredMarker }}</span>@elseif ($field->optionalMarker) <span class="text-muted">{{ $field->optionalMarker }}</span>@endif</label>
     @endif
 
     @if ($hasGroup)
@@ -24,25 +24,25 @@
                 @if (str_contains((string) $append, '<')){{ $append }}@else<span class="input-group-text">{{ (string) $append }}</span>@endif
             @endif
             @if ($field->invalid)
-                <div @class(['invalid-feedback', 'd-block' => $feedbackBlock])>{{ $field->error }}</div>
+                <div id="{{ $field->errorId }}" @class(['invalid-feedback', 'd-block' => $feedbackBlock])>{{ $field->error }}</div>
             @endif
         </div>
     @elseif ($field->floating)
         <div class="form-floating">
             {{ $slot }}
-            <label for="{{ $field->id }}">{{ $field->label }}@if ($field->requiredMarker) <span class="text-danger">{{ $field->requiredMarker }}</span>@elseif ($field->optionalMarker) <span class="text-muted">{{ $field->optionalMarker }}</span>@endif</label>
+            <label @if ($field->id) for="{{ $field->id }}"@endif>{{ $field->label }}@if ($field->requiredMarker) <span class="text-danger">{{ $field->requiredMarker }}</span>@elseif ($field->optionalMarker) <span class="text-muted">{{ $field->optionalMarker }}</span>@endif</label>
             @if ($field->invalid)
-                <div @class(['invalid-feedback', 'd-block' => $feedbackBlock])>{{ $field->error }}</div>
+                <div id="{{ $field->errorId }}" @class(['invalid-feedback', 'd-block' => $feedbackBlock])>{{ $field->error }}</div>
             @endif
         </div>
     @else
         {{ $slot }}
         @if ($field->invalid)
-            <div @class(['invalid-feedback', 'd-block' => $feedbackBlock])>{{ $field->error }}</div>
+            <div id="{{ $field->errorId }}" @class(['invalid-feedback', 'd-block' => $feedbackBlock])>{{ $field->error }}</div>
         @endif
     @endif
 
     @if ($field->help)
-        <div class="form-text">{{ $field->help }}</div>
+        <div class="form-text"@if ($field->helpId) id="{{ $field->helpId }}"@endif>{{ $field->help }}</div>
     @endif
 </div>

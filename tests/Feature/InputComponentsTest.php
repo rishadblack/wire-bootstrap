@@ -191,3 +191,9 @@ it('renders a badge with variant and pill', function () {
         ->toContain('rounded-pill')
         ->toContain('>Hot<');
 });
+
+it('keys the options of a group by value so a changed list keeps the checked option', function (string $tag) {
+    $html = $this->render("<x-wire-bootstrap::{$tag} wire:model=\"plan\" :options=\"['free' => 'Free', 'pro' => 'Pro']\" />");
+
+    expect($html)->toContain('wire:key="plan-free"')->toContain('wire:key="plan-pro"');
+})->with(['input.radio', 'input.checkbox-group']);

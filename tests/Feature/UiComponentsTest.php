@@ -184,3 +184,41 @@ it('takes initials from a Bangla name and escapes the name', function () {
         ->toContain('aria-label="Ann &lt;script&gt;"')
         ->not->toContain('<script>');
 });
+
+it('escapes the target of a bound or echoed click only once', function (string $attribute) {
+    $html = $this->render("<x-wire-bootstrap::button {$attribute}>Delete</x-wire-bootstrap::button>", ['action' => "delete('a')"]);
+
+    expect(substr_count($html, 'wire:target="delete(&#039;a&#039;)"'))->toBe(3)
+        ->and($html)->not->toContain('&amp;');
+})->with([':wire:click="$action"', 'wire:click="{{ $action }}"']);
+
+it('finds the target of a click with modifiers', function (string $directive) {
+    $html = $this->render("<x-wire-bootstrap::button {$directive}=\"save\">Save</x-wire-bootstrap::button>");
+
+    expect(substr_count($html, 'wire:target="save"'))->toBe(3);
+})->with(['wire:click.prevent', 'wire:click.debounce.500ms']);
+
+it('points the label of select-search at the wire-tomselect control', function () {
+    $html = $this->render('<x-wire-bootstrap::input.select-search label="City" name="user.city_id" help="Help"><i></i></x-wire-bootstrap::input.select-search>');
+
+    expect($html)->toContain('for="user_city_id_select"')
+        ->toMatch('/role="group"\s+aria-labelledby="([^"]+)"\s+aria-describedby="[^"]+-help".*<label class="form-label" id="\1"/s');
+
+    expect($this->render('<x-wire-bootstrap::input.select-search label="City" name="city" id="mine"><i></i></x-wire-bootstrap::input.select-search>'))
+        ->toContain('for="mine"');
+});
+
+it('passes every select prop on when select-search falls back', function () {
+    $html = $this->render(
+        '<x-wire-bootstrap::input.select-search name="city" :placeholder="$text" size="sm" prepend="@" :rows="4" :options="[1 => \'Dhaka\']" />',
+        ['text' => "Pick a client's city"],
+    );
+
+    expect($html)->toContain('<option value="">Pick a client&#039;s city</option>')
+        ->toContain('form-select-sm')
+        ->toContain('input-group-text')
+        ->toContain('size="4"')
+        ->not->toContain('placeholder=')
+        ->not->toContain('prepend=')
+        ->not->toContain('rows=');
+});
