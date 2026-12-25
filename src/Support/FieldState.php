@@ -61,7 +61,7 @@ class FieldState
         $label = self::stringOrNull($props['label'] ?? null);
         $name = self::stringOrNull($props['name'] ?? null) ?? $model;
         $id = self::stringOrNull($props['id'] ?? null)
-            ?? self::deriveId(self::optionKey($name, $props['option'] ?? null), self::componentId($view));
+            ?? self::deriveId(self::optionKey($name, $props['option'] ?? null), $defaults->uniqueIds ? self::componentId($view) : null);
         $errorKey = $model ?? $name;
         $help = self::stringOrNull($props['help'] ?? null);
 

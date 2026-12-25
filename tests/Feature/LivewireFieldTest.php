@@ -34,6 +34,15 @@ it('gives two components that bind the same property different ids', function ()
         ->and(array_values($references))->toBe($ids);
 });
 
+it('keeps the plain id when unique ids are turned off', function () {
+    config()->set('wire-bootstrap.defaults.unique_ids', false);
+
+    [$ids, $references] = htmlIds(nameForm('<x-wb::input.text wire:model="name" label="Name" help="Full name" />')->html());
+
+    expect($ids)->toBe(['name', 'name-help'])
+        ->and($references)->toContain('name', 'name-help');
+});
+
 it('keeps the id of a field across re-renders and adds the component id to it', function () {
     $component = nameForm('<x-wb::input.text wire:model="name" label="Name" />');
     $id = 'id="name-'.$component->id().'"';

@@ -16,7 +16,8 @@ See "Upgrading from 1.x" in the [readme](readme.md#upgrading-from-1x).
   JavaScript instead of 99 KB (gzipped, including Bootstrap). `window.flatpickr` and `window.Quill` are no longer set.
 - `input.date` gives `wire:model` an ISO value; see `date.wire_format`.
 - `input.editor` keeps only the formats its toolbar offers, and no longer embeds dropped image files.
-- Field ids contain the Livewire component's id, so two components on a page no longer share them.
+- Field ids contain the Livewire component's id, so two components on a page no longer share them. Set
+  `defaults.unique_ids` to `false` to keep the plain ids.
 - The installer keeps its styles in a managed `_wire-bootstrap.scss`, no longer touches files it did not create
   without `--force`, and exits with an error when a step fails.
 

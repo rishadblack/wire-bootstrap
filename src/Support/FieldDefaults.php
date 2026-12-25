@@ -18,6 +18,8 @@ class FieldDefaults
 
     public bool $showPlaceholder = true;
 
+    public bool $uniqueIds = true;
+
     public ?string $requiredMarker = null;
 
     public ?string $optionalMarker = null;
@@ -70,6 +72,7 @@ class FieldDefaults
 
         $this->size = is_string($size) && $size !== '' ? $size : null;
         $this->floating = FieldState::boolean($config['defaults']['floating'] ?? false);
+        $this->uniqueIds = (bool) ($config['defaults']['unique_ids'] ?? true);
         $this->showPlaceholder = (bool) ($config['defaults']['show_placeholder'] ?? true);
         $this->requiredMarker = ($config['markers']['required'] ?? true) ? $this->line('required_marker') : null;
         $this->optionalMarker = ($config['markers']['optional'] ?? true) ? $this->line('optional_marker') : null;

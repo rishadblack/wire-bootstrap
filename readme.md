@@ -298,6 +298,7 @@ The components also work with `livewire.csp_safe` and a policy without `unsafe-e
 | `defaults.floating` | `false` | floating labels by default |
 | `defaults.button_variant` | `primary` | |
 | `defaults.show_placeholder` | `true` | auto `Type {label}` placeholders |
+| `defaults.unique_ids` | `true` | add the Livewire component's id to derived field ids |
 | `markers.required` / `markers.optional` | `true` | label markers |
 | `date.display_format` / `display_format_time` | `d-M-Y` / `d-M-Y h:i K` | flatpickr display formats |
 | `date.wire_format` | `iso` | what `wire:model` receives; `null` for the display format |
@@ -393,7 +394,8 @@ Version 2 needs PHP 8.4, Laravel 13 and Livewire 4.4.
    A config published by 1.x does not have this key and gets ISO.
 4. **Republish the views** if you published them. Overrides now also apply to the short `<x-wb::…>` tags.
 5. **Field ids:** inside Livewire they contain the component's id. For `#email` in CSS, JavaScript or tests, pass
-   `id="email"` or select `[name="email"]`.
+   `id="email"` or select `[name="email"]`. To keep the ids of 1.x everywhere, set `defaults.unique_ids` to `false`
+   in the config.
 6. **`window.flatpickr` and `window.Quill`** are no longer set. Import them yourself where your own code uses them.
 7. **Editor content:** formats the toolbar does not offer are dropped when a text is opened, and lost when it is
    edited. For saved texts with headings or images pass `formats="header,image"`, or a toolbar that has them.

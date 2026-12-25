@@ -30,6 +30,11 @@ return [
     |--------------------------------------------------------------------------
     | Field defaults
     |--------------------------------------------------------------------------
+    |
+    | "unique_ids" adds the Livewire component's id to every derived field id,
+    | so a page and a modal that both have a "name" field do not clash. Turn it
+    | off to keep the plain ids of 1.x (#name) for CSS, JavaScript and tests.
+    |
     */
 
     'defaults' => [
@@ -37,6 +42,7 @@ return [
         'floating' => false,           // Bootstrap floating labels by default
         'button_variant' => 'primary',
         'show_placeholder' => true,    // auto "Type {label}" placeholders
+        'unique_ids' => true,
     ],
 
     /*
