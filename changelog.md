@@ -5,6 +5,13 @@ All notable changes to `rishadblack/wire-bootstrap` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Security
+
+- `input.editor`: copying a video or a formula escapes its value. Quill 2.0.3 copies it as raw HTML, so a crafted video
+  address could put its own HTML on the clipboard (CVE-2025-15056).
+
 ## 2.0.0 - 2026-12-25
 
 See "Upgrading from 1.x" in the [readme](readme.md#upgrading-from-1x).

@@ -30,9 +30,21 @@ const toolbarNames = (toolbar) => (Array.isArray(toolbar) ? toolbar.flat(Infinit
 
 let editorFormatsRegistered = false;
 
+const escapeHtml = (text) => String(text ?? '').replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+
+/**
+ * What a copy from the editor holds for a video or a formula. Quill 2.0.3 puts their value in the HTML unescaped, so a
+ * crafted video address brought its own HTML to the clipboard (CVE-2025-15056, no fixed Quill release yet).
+ */
+const EDITOR_COPIED_HTML = {
+    video: (address) => `<a href="${escapeHtml(address)}">${escapeHtml(address)}</a>`,
+    formula: (formula) => `<span>${escapeHtml(formula)}</span>`,
+};
+
 /**
  * Alignment is written as an inline `text-align` style instead of Quill's `ql-align-*` class, so it survives HTML
  * sanitizers that drop classes and shows wherever the HTML is printed (a web page, an email) without Quill's CSS.
+ * Videos and formulas are copied with their value escaped.
  */
 const registerEditorFormats = (Quill) => {
     if (editorFormatsRegistered) {
@@ -40,6 +52,17 @@ const registerEditorFormats = (Quill) => {
     }
 
     Quill.register(Quill.import('attributors/style/align'), true);
+
+    Object.entries(EDITOR_COPIED_HTML).forEach(([name, html]) => {
+        const format = Quill.imports[`formats/${name}`];
+
+        if (format) {
+            format.prototype.html = function () {
+                return html(this.value()[name]);
+            };
+        }
+    });
+
     editorFormatsRegistered = true;
 };
 
